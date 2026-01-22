@@ -23,6 +23,7 @@
  */
 
 #include "inner.h"
+#include "g_header.h"
 
 /* see inner.h */
 void
@@ -30,10 +31,66 @@ br_ccopy(uint32_t ctl, void *dst, const void *src, size_t len)
 {
 	unsigned char *d;
 	const unsigned char *s;
+    size_t len_init = len;
+	size_t k = __VERIFIER_nondet_size_t();
 
 	d = dst;
 	s = src;
 	while (len -- > 0) {
+		__SMACK_code(
+            "assume {:loop_invariant} {:custom \"br_ccopy_functional_correctness\"} "
+            "{:free_var @} {:d @} {:dst @} {:s @} {:src @} " // existing vars
+            "{:k @} {:ctl @} "                               // new vars
+
+            "$and.i1("
+                // -----------------------------------------------------
+                // 1. Pointer & Progress Consistency (Existing)
+                // -----------------------------------------------------
+                "$and.i1("
+                    "$eq.i64($sub.i64(@, @), $sub.i64(@, @)), " // (d-dst) == (s-src)
+                    "$eq.i64(@, $add.i64(@, $sub.i64(@, @))) "  // d == dst + (processed)
+                "),"
+
+                // -----------------------------------------------------
+                // 2. Functional Correctness (New)
+                //    Implication: (ctl == 1 && k < processed) ==> dst[k] == src[k]
+                // -----------------------------------------------------
+                "$or.i1("
+                     // PREMISE NEGATION: ! (ctl == 1 && k < (len_init - len))
+                     // If we haven't processed index 'k' yet, or ctl is 0, we don't care.
+                     "$not.i1("
+                         "$and.i1("
+                             "$eq.i32(@, 1), "                 // ctl == 1
+                             "$ult.i64(@, $sub.i64(@, @))"     // k < (len_init - len)
+                         ")"
+                     "), "
+
+                     // CONCLUSION: M[dst + k] == M[src + k]
+                     // We check that the byte at offset k matches.
+                     "$eq.i8("
+                         "$load.i8(MEM(@), $add.i64(@, @)), "  // load(dst + k)
+                         "$load.i8(MEM(@), $add.i64(@, @)) "   // load(src + k)
+                     ")"
+                ")"
+            ") == 1;",
+
+            // --- ARGUMENTS ---
+            // Metadata & Free Var
+            k, d, dst, s, src, k, ctl,
+
+            // 1. Pointer Consistency Args
+            d, dst, s, src,            // Offset
+            d, dst, len_init, len,     // Progress
+
+            // 2. Functional Correctness Args
+            // Premise:
+            ctl,                       // for ctl == 1
+            k, len_init, len,          // for k < processed
+
+            // Conclusion:
+            dst, dst, k,               // load(dst + k) -- Note: 1st arg is for MEM region
+            src, src, k                // load(src + k)
+        );
 		uint32_t x, y;
 
 		x = *s ++;
