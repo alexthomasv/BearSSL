@@ -4,52 +4,6 @@
 #include <stdint.h>
 #include "g_header.h"
 
-typedef struct {
-	uint32_t *dp;
-	uint32_t *rp;
-	const unsigned char *ip;
-} t0_context;
-
-static uint32_t
-t0_parse7E_unsigned(const unsigned char **p)
-{
-	uint32_t x;
-
-	x = 0;
-	for (;;) {
-		unsigned y;
-
-		y = *(*p) ++;
-		x = (x << 7) | (uint32_t)(y & 0x7F);
-		if (y < 0x80) {
-			return x;
-		}
-	}
-}
-
-static int32_t
-t0_parse7E_signed(const unsigned char **p)
-{
-	int neg;
-	uint32_t x;
-
-	neg = ((**p) >> 6) & 1;
-	x = (uint32_t)-neg;
-	for (;;) {
-		unsigned y;
-
-		y = *(*p) ++;
-		x = (x << 7) | (uint32_t)(y & 0x7F);
-		if (y < 0x80) {
-			if (neg) {
-				return -(int32_t)~x - 1;
-			} else {
-				return (int32_t)x;
-			}
-		}
-	}
-}
-
 #define T0_VBYTE(x, n)   (unsigned char)((((uint32_t)(x) >> (n)) & 0x7F) | 0x80)
 #define T0_FBYTE(x, n)   (unsigned char)(((uint32_t)(x) >> (n)) & 0x7F)
 #define T0_SBYTE(x)      (unsigned char)((((uint32_t)(x) >> 28) + 0xF8) ^ 0xF8)
@@ -59,7 +13,7 @@ t0_parse7E_signed(const unsigned char **p)
 #define T0_INT4(x)       T0_VBYTE(x, 21), T0_VBYTE(x, 14), T0_VBYTE(x, 7), T0_FBYTE(x, 0)
 #define T0_INT5(x)       T0_SBYTE(x), T0_VBYTE(x, 21), T0_VBYTE(x, 14), T0_VBYTE(x, 7), T0_FBYTE(x, 0)
 
-/* static const unsigned char t0_datablock[]; */
+/* static const unsigned char t0_datablock_server[]; */
 
 
 void br_ssl_hs_server_init_main(void *t0ctx);
@@ -364,37 +318,6 @@ do_ecdhe_part2(br_ssl_server_context *ctx, int prf_id,
 static const unsigned char HASH_PAD_OFF[] = { 0, 16, 36, 64, 96, 144, 208 };
 
 /*
- * OID for hash functions in RSA signatures.
- */
-static const unsigned char HASH_OID_SHA1[] = {
-	0x05, 0x2B, 0x0E, 0x03, 0x02, 0x1A
-};
-
-static const unsigned char HASH_OID_SHA224[] = {
-	0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x04
-};
-
-static const unsigned char HASH_OID_SHA256[] = {
-	0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x01
-};
-
-static const unsigned char HASH_OID_SHA384[] = {
-	0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x02
-};
-
-static const unsigned char HASH_OID_SHA512[] = {
-	0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x03
-};
-
-static const unsigned char *HASH_OID[] = {
-	HASH_OID_SHA1,
-	HASH_OID_SHA224,
-	HASH_OID_SHA256,
-	HASH_OID_SHA384,
-	HASH_OID_SHA512
-};
-
-/*
  * Verify the signature in CertificateVerify. Returned value is 0 on
  * success, or a non-zero error code. Lack of implementation of the
  * designated signature algorithm is reported as a "bad signature"
@@ -445,7 +368,7 @@ verify_CV_sig(br_ssl_server_context *ctx, size_t sig_len)
 
 
 
-static const unsigned char t0_datablock[] = {
+static const unsigned char t0_datablock_server[] = {
 	0x00, 0x00, 0x0A, 0x00, 0x24, 0x00, 0x2F, 0x01, 0x24, 0x00, 0x35, 0x02,
 	0x24, 0x00, 0x3C, 0x01, 0x44, 0x00, 0x3D, 0x02, 0x44, 0x00, 0x9C, 0x03,
 	0x04, 0x00, 0x9D, 0x04, 0x05, 0xC0, 0x03, 0x40, 0x24, 0xC0, 0x04, 0x41,
@@ -464,7 +387,7 @@ static const unsigned char t0_datablock[] = {
 	0x04, 0x00, 0x00
 };
 
-static const unsigned char t0_codeblock[] = {
+static const unsigned char t0_codeblock_server[] = {
 	0x00, 0x01, 0x00, 0x0B, 0x00, 0x00, 0x01, 0x00, 0x0E, 0x00, 0x00, 0x01,
 	0x00, 0x0F, 0x00, 0x00, 0x01, 0x00, 0x10, 0x00, 0x00, 0x01, 0x01, 0x08,
 	0x00, 0x00, 0x01, 0x01, 0x09, 0x00, 0x00, 0x01, 0x02, 0x08, 0x00, 0x00,
@@ -790,7 +713,7 @@ static const unsigned char t0_codeblock[] = {
 	0xCF, 0x29, 0x04, 0x76
 };
 
-static const uint16_t t0_caddr[] = {
+static const uint16_t t0_caddr_server[] = {
 	0,
 	5,
 	10,
@@ -932,10 +855,10 @@ static const uint16_t t0_caddr[] = {
 #define T0_ENTER(ip, rp, slot)   do { \
 		const unsigned char *t0_newip; \
 		uint32_t t0_lnum; \
-		t0_newip = &t0_codeblock[t0_caddr[(slot) - T0_INTERPRETED]]; \
+		t0_newip = &t0_codeblock_server[t0_caddr_server[(slot) - T0_INTERPRETED]]; \
 		t0_lnum = t0_parse7E_unsigned(&t0_newip); \
 		(rp) += t0_lnum; \
-		*((rp) ++) = (uint32_t)((ip) - &t0_codeblock[0]) + (t0_lnum << 16); \
+		*((rp) ++) = (uint32_t)((ip) - &t0_codeblock_server[0]) + (t0_lnum << 16); \
 		(ip) = t0_newip; \
 	} while (0)
 
@@ -944,7 +867,7 @@ void \
 name(void *ctx) \
 { \
 	t0_context *t0ctx = ctx; \
-	t0ctx->ip = &t0_codeblock[0]; \
+	t0ctx->ip = &t0_codeblock_server[0]; \
 	T0_ENTER(t0ctx->ip, t0ctx->rp, slot); \
 }
 
@@ -1023,7 +946,7 @@ br_ssl_hs_server_run(void *t0ctx)
 					ip = NULL;
 					goto t0_exit;
 				}
-				ip = &t0_codeblock[t0x];
+				ip = &t0_codeblock_server[t0x];
 				break;
 			case 1: /* literal constant */
 				T0_PUSHi(t0_parse7E_signed(&ip));
@@ -1362,7 +1285,7 @@ br_ssl_hs_server_run(void *t0ctx)
 				/* data-get8 */
 
 	size_t addr = T0_POP();
-	T0_PUSH(t0_datablock[addr]);
+	T0_PUSH(t0_datablock_server[addr]);
 
 				}
 				break;

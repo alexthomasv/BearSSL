@@ -4,52 +4,6 @@
 #include <stdint.h>
 #include "g_header.h"
 
-typedef struct {
-	uint32_t *dp;
-	uint32_t *rp;
-	const unsigned char *ip;
-} t0_context;
-
-static uint32_t
-t0_parse7E_unsigned(const unsigned char **p)
-{
-	uint32_t x;
-
-	x = 0;
-	for (;;) {
-		unsigned y;
-
-		y = *(*p) ++;
-		x = (x << 7) | (uint32_t)(y & 0x7F);
-		if (y < 0x80) {
-			return x;
-		}
-	}
-}
-
-static int32_t
-t0_parse7E_signed(const unsigned char **p)
-{
-	int neg;
-	uint32_t x;
-
-	neg = ((**p) >> 6) & 1;
-	x = (uint32_t)-neg;
-	for (;;) {
-		unsigned y;
-
-		y = *(*p) ++;
-		x = (x << 7) | (uint32_t)(y & 0x7F);
-		if (y < 0x80) {
-			if (neg) {
-				return -(int32_t)~x - 1;
-			} else {
-				return (int32_t)x;
-			}
-		}
-	}
-}
-
 #define T0_VBYTE(x, n)   (unsigned char)((((uint32_t)(x) >> (n)) & 0x7F) | 0x80)
 #define T0_FBYTE(x, n)   (unsigned char)(((uint32_t)(x) >> (n)) & 0x7F)
 #define T0_SBYTE(x)      (unsigned char)((((uint32_t)(x) >> 28) + 0xF8) ^ 0xF8)
@@ -59,7 +13,7 @@ t0_parse7E_signed(const unsigned char **p)
 #define T0_INT4(x)       T0_VBYTE(x, 21), T0_VBYTE(x, 14), T0_VBYTE(x, 7), T0_FBYTE(x, 0)
 #define T0_INT5(x)       T0_SBYTE(x), T0_VBYTE(x, 21), T0_VBYTE(x, 14), T0_VBYTE(x, 7), T0_FBYTE(x, 0)
 
-/* static const unsigned char t0_datablock[]; */
+/* static const unsigned char t0_datablock_x509_minimal_decoder[]; */
 
 
 void br_x509_minimal_init_main(void *t0ctx);
@@ -440,7 +394,7 @@ static int verify_signature(br_x509_minimal_context *ctx,
 
 
 
-static const unsigned char t0_datablock[] = {
+static const unsigned char t0_datablock_x509_minimal_decoder[] = {
 	0x00, 0x09, 0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x01, 0x09,
 	0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x05, 0x09, 0x2A, 0x86,
 	0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x0E, 0x09, 0x2A, 0x86, 0x48, 0x86,
@@ -468,7 +422,7 @@ static const unsigned char t0_datablock[] = {
 	0x01, 0x01, 0x08, 0x2B, 0x06, 0x01, 0x05, 0x05, 0x07, 0x01, 0x0B
 };
 
-static const unsigned char t0_codeblock[] = {
+static const unsigned char t0_codeblock_x509_minimal_decoder[] = {
 	0x00, 0x01, 0x00, 0x0D, 0x00, 0x00, 0x01, 0x00, 0x10, 0x00, 0x00, 0x01,
 	0x00, 0x11, 0x00, 0x00, 0x01, 0x01, 0x09, 0x00, 0x00, 0x01, 0x01, 0x0A,
 	0x00, 0x00, 0x25, 0x25, 0x00, 0x00, 0x01,
@@ -729,7 +683,7 @@ static const unsigned char t0_codeblock[] = {
 	0x01, 0x83, 0xFF, 0x7E, 0x0D, 0x00
 };
 
-static const uint16_t t0_caddr[] = {
+static const uint16_t t0_x509_minimal_caddr[] = {
 	0,
 	5,
 	10,
@@ -876,10 +830,10 @@ static const uint16_t t0_caddr[] = {
 #define T0_ENTER(ip, rp, slot)   do { \
 		const unsigned char *t0_newip; \
 		uint32_t t0_lnum; \
-		t0_newip = &t0_codeblock[t0_caddr[(slot) - T0_INTERPRETED]]; \
+		t0_newip = &t0_codeblock_x509_minimal_decoder[t0_x509_minimal_caddr[(slot) - T0_INTERPRETED]]; \
 		t0_lnum = t0_parse7E_unsigned(&t0_newip); \
 		(rp) += t0_lnum; \
-		*((rp) ++) = (uint32_t)((ip) - &t0_codeblock[0]) + (t0_lnum << 16); \
+		*((rp) ++) = (uint32_t)((ip) - &t0_codeblock_x509_minimal_decoder[0]) + (t0_lnum << 16); \
 		(ip) = t0_newip; \
 	} while (0)
 
@@ -888,7 +842,7 @@ void \
 name(void *ctx) \
 { \
 	t0_context *t0ctx = ctx; \
-	t0ctx->ip = &t0_codeblock[0]; \
+	t0ctx->ip = &t0_codeblock_x509_minimal_decoder[0]; \
 	T0_ENTER(t0ctx->ip, t0ctx->rp, slot); \
 }
 
@@ -966,7 +920,7 @@ br_x509_minimal_run(void *t0ctx)
 					ip = NULL;
 					goto t0_exit;
 				}
-				ip = &t0_codeblock[t0x];
+				ip = &t0_codeblock_x509_minimal_decoder[t0x];
 				break;
 			case 1: /* literal constant */
 				T0_PUSHi(t0_parse7E_signed(&ip));
@@ -1379,7 +1333,7 @@ br_x509_minimal_run(void *t0ctx)
 				/* data-get8 */
 
 	size_t addr = T0_POP();
-	T0_PUSH(t0_datablock[addr]);
+	T0_PUSH(t0_datablock_x509_minimal_decoder[addr]);
 
 				}
 				break;
@@ -1434,7 +1388,7 @@ br_x509_minimal_run(void *t0ctx)
 			case 39: {
 				/* eqOID */
 
-	const unsigned char *a2 = &t0_datablock[T0_POP()];
+	const unsigned char *a2 = &t0_datablock_x509_minimal_decoder[T0_POP()];
 	const unsigned char *a1 = &CTX->pad[0];
 	size_t len = a1[0];
 	int x;
@@ -1720,10 +1674,10 @@ verify_signature(br_x509_minimal_context *ctx, const br_x509_pkey *pk)
 			return BR_ERR_X509_UNSUPPORTED;
 		}
 		// if (!ctx->irsa(ctx->cert_sig, ctx->cert_sig_len,
-		// 	&t0_datablock[ctx->cert_sig_hash_oid],
+		// 	&t0_datablock_x509_minimal_decoder[ctx->cert_sig_hash_oid],
 		// 	ctx->cert_sig_hash_len, &pk->key.rsa, tmp))
 		if (!g_irsa(ctx->irsa, ctx->cert_sig, ctx->cert_sig_len,
-			&t0_datablock[ctx->cert_sig_hash_oid],
+			&t0_datablock_x509_minimal_decoder[ctx->cert_sig_hash_oid],
 			ctx->cert_sig_hash_len, &pk->key.rsa, tmp))
 		{
 			return BR_ERR_X509_BAD_SIGNATURE;

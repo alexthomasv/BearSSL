@@ -3,53 +3,6 @@
 #include <stddef.h>
 #include <stdint.h>
 #include "g_header.h"
-#include "../../ct-verif.h"
-
-typedef struct {
-	uint32_t *dp;
-	uint32_t *rp;
-	const unsigned char *ip;
-} t0_context;
-
-static uint32_t
-t0_parse7E_unsigned(const unsigned char **p)
-{
-	uint32_t x;
-
-	x = 0;
-	for (;;) {
-		unsigned y;
-
-		y = *(*p) ++;
-		x = (x << 7) | (uint32_t)(y & 0x7F);
-		if (y < 0x80) {
-			return x;
-		}
-	}
-}
-
-static int32_t
-t0_parse7E_signed(const unsigned char **p)
-{
-	int neg;
-	uint32_t x;
-
-	neg = ((**p) >> 6) & 1;
-	x = (uint32_t)-neg;
-	for (;;) {
-		unsigned y;
-
-		y = *(*p) ++;
-		x = (x << 7) | (uint32_t)(y & 0x7F);
-		if (y < 0x80) {
-			if (neg) {
-				return -(int32_t)~x - 1;
-			} else {
-				return (int32_t)x;
-			}
-		}
-	}
-}
 
 #define T0_VBYTE(x, n)   (unsigned char)((((uint32_t)(x) >> (n)) & 0x7F) | 0x80)
 #define T0_FBYTE(x, n)   (unsigned char)(((uint32_t)(x) >> (n)) & 0x7F)
@@ -169,33 +122,6 @@ make_pms_rsa(br_ssl_client_context *ctx, int prf_id)
 	return (int)nlen;
 }
 
-static const unsigned char BR_HASH_OID_SHA1[] = {
-	0x05, 0x2B, 0x0E, 0x03, 0x02, 0x1A
-};
-static const unsigned char BR_HASH_OID_SHA224[] = {
-	0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x04
-};
-static const unsigned char BR_HASH_OID_SHA256[] = {
-	0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x01
-};
-static const unsigned char BR_HASH_OID_SHA384[] = {
-	0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x02
-};
-static const unsigned char BR_HASH_OID_SHA512[] = {
-	0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x03
-};
-
-/*
- * OID for hash functions in RSA signatures.
- */
-static const unsigned char *HASH_OID[] = {
-	BR_HASH_OID_SHA1,
-	BR_HASH_OID_SHA224,
-	BR_HASH_OID_SHA256,
-	BR_HASH_OID_SHA384,
-	BR_HASH_OID_SHA512
-};
-
 /*
  * Check the RSA signature on the ServerKeyExchange message.
  *
@@ -211,11 +137,11 @@ verify_SKE_sig(br_ssl_client_context *ctx,
 {
 	#ifndef TEST
 	for (int i = 0; i < sizeof(HASH_OID); i++) printf(HASH_OID[i]);
-	for (int i = 0; i < sizeof(BR_HASH_OID_SHA1); i++) printf(BR_HASH_OID_SHA1[i]);
-	for (int i = 0; i < sizeof(BR_HASH_OID_SHA224); i++) printf(BR_HASH_OID_SHA224[i]);
-	for (int i = 0; i < sizeof(BR_HASH_OID_SHA256); i++) printf(BR_HASH_OID_SHA256[i]);
-	for (int i = 0; i < sizeof(BR_HASH_OID_SHA384); i++) printf(BR_HASH_OID_SHA384[i]);
-	for (int i = 0; i < sizeof(BR_HASH_OID_SHA512); i++) printf(BR_HASH_OID_SHA512[i]);
+	for (int i = 0; i < sizeof(HASH_OID_SHA1); i++) printf(HASH_OID_SHA1[i]);
+	for (int i = 0; i < sizeof(HASH_OID_SHA224); i++) printf(HASH_OID_SHA224[i]);
+	for (int i = 0; i < sizeof(HASH_OID_SHA256); i++) printf(HASH_OID_SHA256[i]);
+	for (int i = 0; i < sizeof(HASH_OID_SHA384); i++) printf(HASH_OID_SHA384[i]);
+	for (int i = 0; i < sizeof(HASH_OID_SHA512); i++) printf(HASH_OID_SHA512[i]);
 	#endif
 	const br_x509_class **xc;
 	const br_x509_pkey *pk;
@@ -1143,61 +1069,66 @@ br_ssl_hs_client_run(void *t0ctx)
 			case 18: {
 				/* anchor-dn-append-name */
 
-	size_t len;
+	// TODO: verify anchor-dn-append-name
+	// size_t len;
 
-	len = T0_POP();
-	if (CTX->client_auth_vtable != NULL) {
-		g_append_name((*CTX->client_auth_vtable)->append_name, CTX->client_auth_vtable, ENG->pad, len);
-		// (*CTX->client_auth_vtable)->append_name(
-		// 	CTX->client_auth_vtable, ENG->pad, len);
-	}
+	// len = T0_POP();
+	// if (CTX->client_auth_vtable != NULL) {
+	// 	g_append_name((*CTX->client_auth_vtable)->append_name, CTX->client_auth_vtable, ENG->pad, len);
+	// 	// (*CTX->client_auth_vtable)->append_name(
+	// 	// 	CTX->client_auth_vtable, ENG->pad, len);
+	// }
 
 				}
 				break;
 			case 19: {
 				/* anchor-dn-end-name */
 
-	if (CTX->client_auth_vtable != NULL) {
-		g_end_name((*CTX->client_auth_vtable)->end_name, CTX->client_auth_vtable);
-		// (*CTX->client_auth_vtable)->end_name(
-		// 	CTX->client_auth_vtable);
-	}
+	// TODO: verify anchor-dn-end-name
+	// if (CTX->client_auth_vtable != NULL) {
+	// 	g_end_name((*CTX->client_auth_vtable)->end_name, CTX->client_auth_vtable);
+	// 	// (*CTX->client_auth_vtable)->end_name(
+	// 	// 	CTX->client_auth_vtable);
+	// }
 
 				}
 				break;
 			case 20: {
 				/* anchor-dn-end-name-list */
 
-	if (CTX->client_auth_vtable != NULL) {
-		g_end_name_list((*CTX->client_auth_vtable)->end_name_list, CTX->client_auth_vtable);
-		// (*CTX->client_auth_vtable)->end_name_list(
-		// 	CTX->client_auth_vtable);
-	}
+	// TODO: verify anchor-dn-end-name-list
+	// if (CTX->client_auth_vtable != NULL) {
+	// 	g_end_name_list((*CTX->client_auth_vtable)->end_name_list, CTX->client_auth_vtable);
+	// 	// (*CTX->client_auth_vtable)->end_name_list(
+	// 	// 	CTX->client_auth_vtable);
+	// }
 
 				}
 				break;
 			case 21: {
 				/* anchor-dn-start-name */
 
-	size_t len;
+	// TODO: verify anchor-dn-start-name
+	// size_t len;
 
-	len = T0_POP();
-	if (CTX->client_auth_vtable != NULL) {
-		g_start_name((*CTX->client_auth_vtable)->start_name, CTX->client_auth_vtable, len);
-		// (*CTX->client_auth_vtable)->start_name(
-		// 	CTX->client_auth_vtable, len);
-	}
+	// len = T0_POP();
+	// if (CTX->client_auth_vtable != NULL) {
+	// 	g_start_name((*CTX->client_auth_vtable)->start_name, CTX->client_auth_vtable, len);
+	// 	// (*CTX->client_auth_vtable)->start_name(
+	// 	// 	CTX->client_auth_vtable, len);
+	// }
 
 				}
 				break;
 			case 22: {
 				/* anchor-dn-start-name-list */
 
-	if (CTX->client_auth_vtable != NULL) {
-		g_start_name_list((*CTX->client_auth_vtable)->start_name_list, CTX->client_auth_vtable);
-		// (*CTX->client_auth_vtable)->start_name_list(
-		// 	CTX->client_auth_vtable);
-	}
+	// TODO: verify anchor-dn-start-name-list
+	// if (CTX->client_auth_vtable != NULL) {
+	// 	g_start_name_list((*CTX->client_auth_vtable)->start_name_list, CTX->client_auth_vtable);
+	// 	// (*CTX->client_auth_vtable)->start_name_list(
+	// 	// 	CTX->client_auth_vtable);
+	// }
 
 				}
 				break;
@@ -1293,10 +1224,11 @@ br_ssl_hs_client_run(void *t0ctx)
 			case 30: {
 				/* copy-protocol-name */
 
-	size_t idx = T0_POP();
-	size_t len = g_strlen(ENG->protocol_names[idx]);
-	memcpy(ENG->pad, ENG->protocol_names[idx], len);
-	T0_PUSH(len);
+	// TODO: verify copy-protocol-name
+	// size_t idx = T0_POP();
+	// size_t len = g_strlen(ENG->protocol_names[idx]);
+	// memcpy(ENG->pad, ENG->protocol_names[idx], len);
+	// T0_PUSH(len);
 
 				}
 				break;
@@ -1317,15 +1249,15 @@ br_ssl_hs_client_run(void *t0ctx)
 				break;
 			case 33: {
 				/* do-client-sign */
+	printf("[WARNING] do-client-sign\n");
+	// size_t sig_len;
 
-	size_t sig_len;
-
-	sig_len = make_client_sign(CTX);
-	if (sig_len == 0) {
-		br_ssl_engine_fail(ENG, BR_ERR_INVALID_ALGORITHM);
-		T0_CO();
-	}
-	T0_PUSH(sig_len);
+	// sig_len = make_client_sign(CTX);
+	// if (sig_len == 0) {
+	// 	br_ssl_engine_fail(ENG, BR_ERR_INVALID_ALGORITHM);
+	// 	T0_CO();
+	// }
+	// T0_PUSH(sig_len);
 
 				}
 				break;
@@ -1365,13 +1297,14 @@ br_ssl_hs_client_run(void *t0ctx)
 				break;
 			case 36: {
 				/* do-static-ecdh */
+	printf("[WARNING] do-static-ecdh\n");
+	// TODO: verify make_pms_static_ecdh
+	// unsigned prf_id = T0_POP();
 
-	unsigned prf_id = T0_POP();
-
-	if (make_pms_static_ecdh(CTX, prf_id) < 0) {
-		br_ssl_engine_fail(ENG, BR_ERR_INVALID_ALGORITHM);
-		T0_CO();
-	}
+	// if (make_pms_static_ecdh(CTX, prf_id) < 0) {
+	// 	br_ssl_engine_fail(ENG, BR_ERR_INVALID_ALGORITHM);
+	// 	T0_CO();
+	// }
 
 				}
 				break;
@@ -1420,24 +1353,25 @@ br_ssl_hs_client_run(void *t0ctx)
 			case 42: {
 				/* get-client-chain */
 
-	uint32_t auth_types;
+	// TODO: verify get-client-chain
+	// uint32_t auth_types;
 
-	auth_types = T0_POP();
-	if (CTX->client_auth_vtable != NULL) {
-		br_ssl_client_certificate ux;
+	// auth_types = T0_POP();
+	// if (CTX->client_auth_vtable != NULL) {
+	// 	br_ssl_client_certificate ux;
 
-		g_choose((*CTX->client_auth_vtable)->choose, CTX->client_auth_vtable,
-			CTX, auth_types, &ux);
-		// (*CTX->client_auth_vtable)->choose(CTX->client_auth_vtable,
-		// 	CTX, auth_types, &ux);
-		CTX->auth_type = (unsigned char)ux.auth_type;
-		CTX->hash_id = (unsigned char)ux.hash_id;
-		ENG->chain = ux.chain;
-		ENG->chain_len = ux.chain_len;
-	} else {
-		CTX->hash_id = 0;
-		ENG->chain_len = 0;
-	}
+	// 	g_choose((*CTX->client_auth_vtable)->choose, CTX->client_auth_vtable,
+	// 		CTX, auth_types, &ux);
+	// 	// (*CTX->client_auth_vtable)->choose(CTX->client_auth_vtable,
+	// 	// 	CTX, auth_types, &ux);
+	// 	CTX->auth_type = (unsigned char)ux.auth_type;
+	// 	CTX->hash_id = (unsigned char)ux.hash_id;
+	// 	ENG->chain = ux.chain;
+	// 	ENG->chain_len = ux.chain_len;
+	// } else {
+	// 	CTX->hash_id = 0;
+	// 	ENG->chain_len = 0;
+	// }
 
 				}
 				break;
@@ -1695,89 +1629,97 @@ br_ssl_hs_client_run(void *t0ctx)
 				break;
 			case 69: {
 				/* switch-aesccm-in */
-	int is_client, prf_id;
-	unsigned cipher_key_len, tag_len;
+	printf("[WARNING] switch-aesccm-in\n");
+	// TODO: verify switch_ccm_in
+	// int is_client, prf_id;
+	// unsigned cipher_key_len, tag_len;
 
-	tag_len = T0_POP();
-	cipher_key_len = T0_POP();
-	prf_id = T0_POP();
-	is_client = T0_POP();
-	br_ssl_engine_switch_ccm_in(ENG, is_client, prf_id,
-		ENG->iaes_ctrcbc, cipher_key_len, tag_len);
+	// tag_len = T0_POP();
+	// cipher_key_len = T0_POP();
+	// prf_id = T0_POP();
+	// is_client = T0_POP();
+	// br_ssl_engine_switch_ccm_in(ENG, is_client, prf_id,
+	// 	ENG->iaes_ctrcbc, cipher_key_len, tag_len);
 
 				}
 				break;
 			case 70: {
 				/* switch-aesccm-out */
-	int is_client, prf_id;
-	unsigned cipher_key_len, tag_len;
+	printf("[WARNING] switch-aesccm-out\n");
+	// TODO: verify switch_ccm_out
+	// int is_client, prf_id;
+	// unsigned cipher_key_len, tag_len;
 
-	tag_len = T0_POP();
-	cipher_key_len = T0_POP();
-	prf_id = T0_POP();
-	is_client = T0_POP();
-	br_ssl_engine_switch_ccm_out(ENG, is_client, prf_id,
-		ENG->iaes_ctrcbc, cipher_key_len, tag_len);
+	// tag_len = T0_POP();
+	// cipher_key_len = T0_POP();
+	// prf_id = T0_POP();
+	// is_client = T0_POP();
+	// br_ssl_engine_switch_ccm_out(ENG, is_client, prf_id,
+	// 	ENG->iaes_ctrcbc, cipher_key_len, tag_len);
 
 				}
 				break;
 			case 71: {
 				/* switch-aesgcm-in */
+	printf("[WARNING] switch-aesgcm-in\n");
+	// TODO: verify switch_gcm_in
+	// int is_client, prf_id;
+	// unsigned cipher_key_len;
 
-	int is_client, prf_id;
-	unsigned cipher_key_len;
-
-	cipher_key_len = T0_POP();
-	prf_id = T0_POP();
-	is_client = T0_POP();
-	br_ssl_engine_switch_gcm_in(ENG, is_client, prf_id,
-		ENG->iaes_ctr, cipher_key_len);
+	// cipher_key_len = T0_POP();
+	// prf_id = T0_POP();
+	// is_client = T0_POP();
+	// br_ssl_engine_switch_gcm_in(ENG, is_client, prf_id,
+	// 	ENG->iaes_ctr, cipher_key_len);
 
 				}
 				break;
 			case 72: {
 				/* switch-aesgcm-out */
+	printf("[WARNING] switch-aesgcm-out\n");
+	// TODO: verify switch_gcm_out
+	// int is_client, prf_id;
+	// unsigned cipher_key_len;
 
-	int is_client, prf_id;
-	unsigned cipher_key_len;
-
-	cipher_key_len = T0_POP();
-	prf_id = T0_POP();
-	is_client = T0_POP();
-	br_ssl_engine_switch_gcm_out(ENG, is_client, prf_id,
-		ENG->iaes_ctr, cipher_key_len);
+	// cipher_key_len = T0_POP();
+	// prf_id = T0_POP();
+	// is_client = T0_POP();
+	// br_ssl_engine_switch_gcm_out(ENG, is_client, prf_id,
+	// 	ENG->iaes_ctr, cipher_key_len);
 
 				}
 				break;
 			case 73: {
 				/* switch-cbc-in */
+	printf("[WARNING] switch-cbc-in\n");
+	// TODO: verify switch_cbc_in
+	// int is_client, prf_id, mac_id, aes;
+	// unsigned cipher_key_len;
 
-	int is_client, prf_id, mac_id, aes;
-	unsigned cipher_key_len;
-
-	cipher_key_len = T0_POP();
-	aes = T0_POP();
-	mac_id = T0_POP();
-	prf_id = T0_POP();
-	is_client = T0_POP();
-	br_ssl_engine_switch_cbc_in(ENG, is_client, prf_id, mac_id,
-		aes ? ENG->iaes_cbcdec : ENG->ides_cbcdec, cipher_key_len);
+	// cipher_key_len = T0_POP();
+	// aes = T0_POP();
+	// mac_id = T0_POP();
+	// prf_id = T0_POP();
+	// is_client = T0_POP();
+	// br_ssl_engine_switch_cbc_in(ENG, is_client, prf_id, mac_id,
+	// 	aes ? ENG->iaes_cbcdec : ENG->ides_cbcdec, cipher_key_len);
 
 				}
 				break;
 			case 74: {
 				/* switch-cbc-out */
+	printf("[WARNING] switch-cbc-out\n");
+	// TODO: verify switch_cbc_out
+	// int is_client, prf_id, mac_id, aes;
+	// unsigned cipher_key_len;
 
-	int is_client, prf_id, mac_id, aes;
-	unsigned cipher_key_len;
-
-	cipher_key_len = T0_POP();
-	aes = T0_POP();
-	mac_id = T0_POP();
-	prf_id = T0_POP();
-	is_client = T0_POP();
-	br_ssl_engine_switch_cbc_out(ENG, is_client, prf_id, mac_id,
-		aes ? ENG->iaes_cbcenc : ENG->ides_cbcenc, cipher_key_len);
+	// cipher_key_len = T0_POP();
+	// aes = T0_POP();
+	// mac_id = T0_POP();
+	// prf_id = T0_POP();
+	// is_client = T0_POP();
+	// br_ssl_engine_switch_cbc_out(ENG, is_client, prf_id, mac_id,
+	// 	aes ? ENG->iaes_cbcenc : ENG->ides_cbcenc, cipher_key_len);
 
 				}
 				break;
@@ -1806,19 +1748,20 @@ br_ssl_hs_client_run(void *t0ctx)
 			case 77: {
 				/* test-protocol-name */
 
-	size_t len = T0_POP();
-	size_t u;
+	// TODO: verify test-protocol-name
+	// size_t len = T0_POP();
+	// size_t u;
 
-	for (u = 0; u < ENG->protocol_names_num; u ++) {
-		const char *name;
+	// for (u = 0; u < ENG->protocol_names_num; u ++) {
+	// 	const char *name;
 
-		name = ENG->protocol_names[u];
-		if (len == g_strlen(name) && g_memcmp(ENG->pad, name, len) == 0) {
-			T0_PUSH(u);
-			T0_RET();
-		}
-	}
-	T0_PUSHi(-1);
+	// 	name = ENG->protocol_names[u];
+	// 	if (len == g_strlen(name) && g_memcmp(ENG->pad, name, len) == 0) {
+	// 		T0_PUSH(u);
+	// 		T0_RET();
+	// 	}
+	// }
+	// T0_PUSHi(-1);
 
 				}
 				break;

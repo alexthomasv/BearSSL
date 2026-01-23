@@ -45,35 +45,33 @@ br_i31_bit_length(uint32_t *x, size_t xlen)
                 "$ult.i64(@, @), " 
         
                 "$and.i1("
-                    // -----------------------------------------------------------
-                    // USER INVARIANT 1: x[C] != 0
-                    // This defines the 'Floor'. C must point to real data.
-                    // -----------------------------------------------------------
+                    // 2. USER INVARIANT 1: x[C] != 0 (Floor)
                     "$ne.i32("
                         "$load.i32(MEM(@), $add.i64(@, $mul.i64(@, 4))), " 
                         "0"
                     "), "
         
                     "$and.i1("
-                        // 3. Locked Index Plumbing (Required for assert)
-                        "$or.i1($ugt.i64(@, @), $eq.i32(@, $trunc.i64.i32(@))), "
+                        // 3. VALUE CONSISTENCY: tw == x[C]
+                        "$eq.i32(@, $load.i32(MEM(@), $add.i64(@, $mul.i64(@, 4)))), "
         
                         "$and.i1("
-                            // 4. Search Index Plumbing (Required for assert)
-                            "$or.i1($ule.i64(@, @), $eq.i32(@, $trunc.i64.i32(@))), "
-
-                            // ---------------------------------------------------
-                            // USER INVARIANT 2: xlen > C => x[xlen] == 0
-                            // This defines the 'Ceiling'.
-                            // Logic: (xlen <= C) OR (xlen == Start) OR (x[xlen] == 0)
-                            // ---------------------------------------------------
-                            "$or.i1("
-                                "$ule.i64(@, @), "          // Locked? (xlen <= C)
+                            // 4. Locked Index Plumbing
+                            "$or.i1($ugt.i64(@, @), $eq.i32(@, $trunc.i64.i32(@))), "
+            
+                            "$and.i1("
+                                // 5. Search Index Plumbing
+                                "$or.i1($ule.i64(@, @), $eq.i32(@, $trunc.i64.i32(@))), "
+        
+                                // 6. USER INVARIANT 2: Ceiling
                                 "$or.i1("
-                                    "$eq.i64(@, @), "       // Start? (xlen == xlen_init)
-                                    "$eq.i32("              // Check Memory: x[xlen] == 0
-                                        "$load.i32(MEM(@), $add.i64(@, $mul.i64(@, 4))), "
-                                        "0"
+                                    "$ule.i64(@, @), "
+                                    "$or.i1("
+                                        "$eq.i64(@, @), "
+                                        "$eq.i32("
+                                            "$load.i32(MEM(@), $add.i64(@, $mul.i64(@, 4))), "
+                                            "0"
+                                        ")"
                                     ")"
                                 ")"
                             ")"
@@ -88,16 +86,19 @@ br_i31_bit_length(uint32_t *x, size_t xlen)
             // 1. Bounds
             C, xlen_init,
             
-            // 2. USER INVARIANT 1 ARGS (x, C)
+            // 2. USER INVARIANT 1
             x, x, C, 
             
-            // 3. Locked Index
+            // 3. VALUE CONSISTENCY (tw, x, x, C)
+            tw, x, x, C,
+            
+            // 4. Locked Index
             xlen, C, twk, C,
             
-            // 4. Search Index
+            // 5. Search Index
             xlen, C, twk, xlen,
-
-            // 5. USER INVARIANT 2 ARGS (xlen, C, xlen, xlen_init, x, xlen)
+        
+            // 6. USER INVARIANT 2
             xlen, C,           // Check Lock
             xlen, xlen_init,   // Check Start
             x, x, xlen         // Check Memory
@@ -167,8 +168,6 @@ br_i31_bit_length(uint32_t *x, size_t xlen)
     // tw = 0x1934, 0
     // twk in (20, 18, 17, 16)
 
-    // twk == 16 <- the target i want to prove
-
-    
+    // twk == 16 <- the target i want to prove    
 	return (twk << 5) + BIT_LENGTH(tw);
 }

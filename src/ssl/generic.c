@@ -533,11 +533,12 @@ uint32_t g_iecdsa(void *fn_pointer, const br_ec_impl *impl,
 	}
 }
 
-uint32_t g_irsa(void *fn_pointer, const br_ec_impl *impl,
-	const void *hash, size_t hash_len,
-	const br_ec_public_key *pk, const void *sig, size_t sig_len){
+uint32_t g_irsa(void *fn_pointer,
+	const void *x, size_t xlen,
+	const unsigned char *hash_oid, size_t hash_len,
+	const br_rsa_public_key *pk, unsigned char *hash_out){
 	if (fn_pointer == &br_rsa_i31_pkcs1_vrfy) {
-		return br_rsa_i31_pkcs1_vrfy(impl, hash, hash_len, pk, sig, sig_len);
+		return br_rsa_i31_pkcs1_vrfy(x, xlen, hash_oid, hash_len, pk, hash_out);
 	} else {
 		printf("g_irsa: %p\n", fn_pointer);
 		__VERIFIER_assume(0);
@@ -651,7 +652,7 @@ void g_prng_update(void *fn_pointer, const br_prng_class **ctx,
 	}
 }
 
-unsigned char *g_irsapub(void *fn_pointer,
+uint32_t g_irsapub(void *fn_pointer,
 	unsigned char *x, size_t xlen,
 	const br_rsa_public_key *pk){
 	if (fn_pointer == &br_rsa_i31_public) {

@@ -322,7 +322,28 @@ int br_sslio_write_all_wrapper(
 	public_in(__SMACK_values(ioc, 40));
     public_in(__SMACK_values(sc, 3720));
     public_in(__SMACK_values(xc, 3176));
-    public_in(__SMACK_values(src, 30));
+    private_in(__SMACK_values(src, 30));
+
+    // The Master Secret (86 bytes)
+    // Contains: session_id, master_secret, version, cipher_suite
+    private_in(__SMACK_values((char *)&((br_ssl_client_context *)sc)->eng.session, 1));
+
+    // The Random Number Generator State (144 bytes)
+    // Contains: 'v' and 'k' registers for HMAC-DRBG. Crucial for nonces.
+    private_in(__SMACK_values((char *)&((br_ssl_client_context *)sc)->eng.rng, 1));
+
+    // The Scratchpad / Pre-Master Secret (512 bytes)
+    // During handshake, this holds the RSA-decrypted secret. 
+    private_in(__SMACK_values((char *)&((br_ssl_client_context *)sc)->eng.pad, 1));
+
+    // The Traffic Keys (Reading) - 584 bytes
+    // We verify the FULL 584 bytes even if using GCM (304 bytes).
+    // This prevents the verifier from "guessing" the padding is known.
+    private_in(__SMACK_values((char *)&((br_ssl_client_context *)sc)->eng.in, 1));
+
+    // The Traffic Keys (Writing) - 584 bytes
+    // Same logic. This contains your active encryption keys.
+    private_in(__SMACK_values((char *)&((br_ssl_client_context *)sc)->eng.out, 1));
 	
 	// br_sslio_context ioc;
     // br_ssl_client_context sc;
@@ -369,6 +390,55 @@ state_str(int st)
     if (st & BR_SSL_SENDAPP) strcat(buf, "SENDAPP ");
     if (st & BR_SSL_RECVAPP) strcat(buf, "RECVAPP ");
     return buf[0] ? buf : "NONE";
+}
+
+void dump_ssl_context_sizes(void)
+{
+    puts("=== Memory Layout & Sizes (in bytes) ===");
+    
+    /* 1. The Top-Level Client Context */
+    printf("br_ssl_client_context (Total): %zu\n", sizeof(br_ssl_client_context));
+    
+    /* We use a dummy pointer to get member sizes without an instance */
+    br_ssl_client_context *sc = NULL; 
+
+    printf("  eng (The Engine)    : %zu\n", sizeof(sc->eng));
+    printf("  min_clienthello_len : %zu\n", sizeof(sc->min_clienthello_len));
+    printf("  hashes              : %zu\n", sizeof(sc->hashes));
+    printf("  server_curve        : %zu\n", sizeof(sc->server_curve));
+    printf("  client_auth_vtable  : %zu\n", sizeof(sc->client_auth_vtable));
+    printf("  auth_type           : %zu\n", sizeof(sc->auth_type));
+    printf("  hash_id             : %zu\n", sizeof(sc->hash_id));
+    
+    /* 2. The Client Auth Union (mTLS) */
+    printf("  client_auth (UNION) : %zu\n", sizeof(sc->client_auth));
+    printf("    -> single_rsa     : %zu\n", sizeof(sc->client_auth.single_rsa));
+    printf("    -> single_ec      : %zu\n", sizeof(sc->client_auth.single_ec));
+
+    puts("\n--- Deep Dive: The Engine (sc->eng) ---");
+    /* Accessing types inside the engine structure */
+    br_ssl_engine_context *eng = NULL;
+
+    /* 3. The "Crown Jewels" (Critical Secrets) */
+    printf("  session (Master Secret): %zu\n", sizeof(eng->session));
+    printf("  rng (Random State)     : %zu\n", sizeof(eng->rng));
+    printf("  pad (Pre-Master Buffer): %zu\n", sizeof(eng->pad));
+
+    /* 4. The Polymorphic Unions (Traffic Keys) */
+    /* This proves the union size is determined by the largest member */
+    
+    puts("\n  [IN Union - Read Keys]");
+    printf("  eng->in (TOTAL UNION)  : %zu  <-- MARK THIS SIZE PRIVATE\n", sizeof(eng->in));
+    printf("    -> cbc (AES/DES+HMAC): %zu\n", sizeof(eng->in.cbc));
+    printf("    -> gcm (AES-GCM)     : %zu\n", sizeof(eng->in.gcm));
+    printf("    -> chapol (ChaCha20) : %zu\n", sizeof(eng->in.chapol));
+    printf("    -> ccm (AES-CCM)     : %zu\n", sizeof(eng->in.ccm));
+
+    puts("\n  [OUT Union - Write Keys]");
+    printf("  eng->out (TOTAL UNION) : %zu  <-- MARK THIS SIZE PRIVATE\n", sizeof(eng->out));
+    printf("    -> cbc (AES/DES+HMAC): %zu\n", sizeof(eng->out.cbc));
+    printf("    -> gcm (AES-GCM)     : %zu\n", sizeof(eng->out.gcm));
+    printf("    -> chapol (ChaCha20) : %zu\n", sizeof(eng->out.chapol));
 }
 
 void dump_ssl_client(const br_ssl_client_context *sc)
@@ -525,7 +595,7 @@ void main() {
 
     int fd = host_connect(host, port);
 	if (fd < 0) {
-		return -1;
+		return;
 	}
 
 	br_ssl_client_init_full(&sc, &xc, TAs, TAs_NUM);
@@ -533,7 +603,8 @@ void main() {
     br_ssl_client_reset(&sc, host, 0);
 	br_sslio_init(&ioc, &sc.eng, sock_read, &fd, sock_write, &fd);
 
-    // dump_ssl_client(&sc);
+    dump_ssl_client(&sc);
+    dump_ssl_context_sizes();
     // dump_x509_minimal(&xc);
     // print_session_secret(&sc);
 	printf("sizeof(ioc): %zu\n", sizeof(ioc));

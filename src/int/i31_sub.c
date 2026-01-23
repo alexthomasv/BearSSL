@@ -23,6 +23,7 @@
  */
 
 #include "inner.h"
+#include "g_header.h"
 
 /* see inner.h */
 uint32_t
@@ -35,7 +36,7 @@ br_i31_sub(uint32_t *a, const uint32_t *b, uint32_t ctl)
 	m = (a[0] + 63) >> 5;
 	for (u = 1; u < m; u ++) {
 		uint32_t aw, bw, naw;
-
+		// TODO: SWoosHH on u 
 		aw = a[u];
 		bw = b[u];
 		naw = aw - bw - cc;

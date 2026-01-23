@@ -23,6 +23,7 @@
  */
 
 #include "inner.h"
+#include "g_header.h"
 
 /* see bearssl_block.h */
 void
@@ -31,19 +32,6 @@ br_aes_ct64_ctr_init(br_aes_ct64_ctr_keys *ctx,
 {
 	ctx->vtable = &br_aes_ct64_ctr_vtable;
 	ctx->num_rounds = br_aes_ct64_keysched(ctx->skey, key, len);
-}
-
-static void
-xorbuf(void *dst, const void *src, size_t len)
-{
-	unsigned char *d;
-	const unsigned char *s;
-
-	d = dst;
-	s = src;
-	while (len -- > 0) {
-		*d ++ ^= *s ++;
-	}
 }
 
 /* see bearssl_block.h */

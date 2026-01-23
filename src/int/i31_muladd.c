@@ -40,6 +40,7 @@ br_i31_muladd_small(uint32_t *x, uint32_t z, const uint32_t *m)
 	 * We can test on the modulus bit length since we accept to
 	 * leak that length.
 	 */
+	// TODO: declassify m[0]
 	m_bitlen = m[0];
 	if (m_bitlen == 0) {
 		return;
@@ -126,7 +127,23 @@ br_i31_muladd_small(uint32_t *x, uint32_t z, const uint32_t *m)
 	 */
 	cc = 0;
 	tb = 1;
+	uint32_t x_len = x[0];
 	for (u = 1; u <= mlen; u ++) {
+		__SMACK_code(
+            "assume {:loop_invariant} {:custom \"i31_muladd\"} "
+            "{:mlen @} {:x_len @} " 
+            "$sle.i64("
+                "$mul.i64(@, 31), "      // Left:  mlen * 31 (Bits required by loop)
+                "$add.i64(@, 31) "       // Right: x_len + 31 (Bits capacity in buffer)
+            ") == 1;",
+            
+            // --- ARGUMENTS ---
+            // 0. Metadata
+            mlen, x_len,
+            
+            // 1. Capacity Check Arguments
+            mlen, x_len
+        );
 		uint32_t mw, zw, xw, nxw;
 		uint64_t zl;
 

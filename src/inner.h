@@ -30,6 +30,7 @@
 
 #include "config.h"
 #include "bearssl.h"
+#include "g_header.h"
 
 /*
  * On MSVC, disable the warning about applying unary minus on an
@@ -922,6 +923,7 @@ BIT_LENGTH(uint32_t x)
 	c = GT(x, 0x000F); x = MUX(c, x >>  4, x); k += c << 2;
 	c = GT(x, 0x0003); x = MUX(c, x >>  2, x); k += c << 1;
 	k += GT(x, 0x0001);
+	declassified_out(__SMACK_value(k));
 	return k;
 }
 

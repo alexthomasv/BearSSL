@@ -14,8 +14,8 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <stdio.h>
-#include "inner.h"   /* BearSSL internal structs (br_sslrec_*, br_hash_*, …) */
 #include "../../ct-verif.h"
+#include "inner.h"   /* BearSSL internal structs (br_sslrec_*, br_hash_*, …) */
 
 /*--------------------------------------------------------------------
  *  Record-layer helpers
@@ -95,9 +95,10 @@ uint32_t g_iecdsa(void *fn_pointer, const br_ec_impl *impl,
 	const void *hash, size_t hash_len,
 	const br_ec_public_key *pk, const void *sig, size_t sig_len);
 
-uint32_t g_irsa(void *fn_pointer, const br_ec_impl *impl,
-	const void *hash, size_t hash_len,
-	const br_ec_public_key *pk, const void *sig, size_t sig_len);
+uint32_t g_irsa(void *fn_pointer,
+		const void *x, size_t xlen,
+		const unsigned char *hash_oid, size_t hash_len,
+		const br_rsa_public_key *pk, unsigned char *hash_out);
 
 /*--------------------------------------------------------------------
  *  CTR-CBC helpers
@@ -222,7 +223,7 @@ int g_time(void *fn_pointer, void *tctx,
 	uint32_t not_before_days, uint32_t not_before_seconds,
 	uint32_t not_after_days, uint32_t not_after_seconds);
 
-unsigned char *g_irsapub(void *fn_pointer,
+uint32_t g_irsapub(void *fn_pointer,
 	unsigned char *x, size_t xlen,
 	const br_rsa_public_key *pk);
 
@@ -575,5 +576,92 @@ void *g_memmove(void *dest, const void *src, size_t n)
 }
 
 #endif /* __SMACK__ */
+
+static uint32_t
+t0_parse7E_unsigned(const unsigned char **p)
+{
+	uint32_t x;
+
+	x = 0;
+	for (;;) {
+		unsigned y;
+
+		y = *(*p) ++;
+		x = (x << 7) | (uint32_t)(y & 0x7F);
+		if (y < 0x80) {
+			return x;
+		}
+	}
+}
+
+static int32_t
+t0_parse7E_signed(const unsigned char **p)
+{
+	int neg;
+	uint32_t x;
+
+	neg = ((**p) >> 6) & 1;
+	x = (uint32_t)-neg;
+	for (;;) {
+		unsigned y;
+
+		y = *(*p) ++;
+		x = (x << 7) | (uint32_t)(y & 0x7F);
+		if (y < 0x80) {
+			if (neg) {
+				return -(int32_t)~x - 1;
+			} else {
+				return (int32_t)x;
+			}
+		}
+	}
+}
+
+typedef struct {
+	uint32_t *dp;
+	uint32_t *rp;
+	const unsigned char *ip;
+} t0_context;
+
+/*
+ * OID for hash functions in RSA signatures.
+ */
+static const unsigned char HASH_OID_SHA1[] = {
+	0x05, 0x2B, 0x0E, 0x03, 0x02, 0x1A
+};
+static const unsigned char HASH_OID_SHA224[] = {
+	0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x04
+};
+static const unsigned char HASH_OID_SHA256[] = {
+	0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x01
+};
+static const unsigned char HASH_OID_SHA384[] = {
+	0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x02
+};
+static const unsigned char HASH_OID_SHA512[] = {
+	0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x03
+};
+
+static const unsigned char *HASH_OID[] = {
+	HASH_OID_SHA1,
+	HASH_OID_SHA224,
+	HASH_OID_SHA256,
+	HASH_OID_SHA384,
+	HASH_OID_SHA512
+};
+
+
+static void
+xorbuf(void *dst, const void *src, size_t len)
+{
+	unsigned char *d;
+	const unsigned char *s;
+
+	d = dst;
+	s = src;
+	while (len -- > 0) {
+		*d ++ ^= *s ++;
+	}
+}
 
 #endif /* GENERIC_WRAPPERS_H */

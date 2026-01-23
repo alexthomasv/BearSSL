@@ -93,7 +93,7 @@ br_i31_montymul(uint32_t *d, const uint32_t *x, const uint32_t *y,
 			r = z >> 31;
 			d[v + 3] = (uint32_t)z & 0x7FFFFFFF;
 		} // TODO: Loop invariant needed
-		for (; v < len; v ++) { // show that v in [1440 1444]
+		for (; v < len; v ++) {
 			uint64_t z;
 
 			z = (uint64_t)d[v + 1] + MUL31(xu, y[v + 1])

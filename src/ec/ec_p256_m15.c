@@ -998,7 +998,7 @@ static const uint32_t F256[] = {
 /*
  * The 'b' curve equation coefficient for P-256.
  */
-static const uint32_t P256_B[] = {
+static const uint32_t P256_B_ec_p256_m15[] = {
 	0x004B, 0x1E93, 0x0F89, 0x1C78, 0x03BC, 0x187B, 0x114E, 0x1619,
 	0x1D06, 0x0328, 0x01AF, 0x0D31, 0x1557, 0x15DE, 0x1ECF, 0x127C,
 	0x0A3A, 0x0EC5, 0x118D, 0x00B5
@@ -1723,7 +1723,7 @@ p256_decode(p256_jacobian *P, const void *src, size_t len)
 	mul_f256(t1, tx, t1);
 	square_f256(t2, ty);
 	for (i = 0; i < 20; i ++) {
-		t1[i] += (F256[i] << 3) - MUL15(3, tx[i]) + P256_B[i] - t2[i];
+		t1[i] += (F256[i] << 3) - MUL15(3, tx[i]) + P256_B_ec_p256_m15[i] - t2[i];
 	}
 	norm13(t1, t1, 20);
 	reduce_f256(t1);
@@ -1990,7 +1990,7 @@ p256_mulgen(p256_jacobian *P, const unsigned char *x, size_t xlen)
 	*P = Q;
 }
 
-static const unsigned char P256_G[] = {
+static const unsigned char P256_G_ec_p256_m15[] = {
 	0x04, 0x6B, 0x17, 0xD1, 0xF2, 0xE1, 0x2C, 0x42, 0x47, 0xF8,
 	0xBC, 0xE6, 0xE5, 0x63, 0xA4, 0x40, 0xF2, 0x77, 0x03, 0x7D,
 	0x81, 0x2D, 0xEB, 0x33, 0xA0, 0xF4, 0xA1, 0x39, 0x45, 0xD8,
@@ -2000,7 +2000,7 @@ static const unsigned char P256_G[] = {
 	0x68, 0x37, 0xBF, 0x51, 0xF5
 };
 
-static const unsigned char P256_N[] = {
+static const unsigned char P256_N_ec_p256_m15[] = {
 	0xFF, 0xFF, 0xFF, 0xFF, 0x00, 0x00, 0x00, 0x00, 0xFF, 0xFF,
 	0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xBC, 0xE6, 0xFA, 0xAD,
 	0xA7, 0x17, 0x9E, 0x84, 0xF3, 0xB9, 0xCA, 0xC2, 0xFC, 0x63,
@@ -2011,16 +2011,16 @@ static const unsigned char *
 api_generator(int curve, size_t *len)
 {
 	(void)curve;
-	*len = sizeof P256_G;
-	return P256_G;
+	*len = sizeof P256_G_ec_p256_m15;
+	return P256_G_ec_p256_m15;
 }
 
 static const unsigned char *
 api_order(int curve, size_t *len)
 {
 	(void)curve;
-	*len = sizeof P256_N;
-	return P256_N;
+	*len = sizeof P256_N_ec_p256_m15;
+	return P256_N_ec_p256_m15;
 }
 
 static size_t

@@ -44,7 +44,7 @@ static const uint32_t P256_R2[] = {
 	0x00000000
 };
 
-static const uint32_t P256_B[] = {
+static const uint32_t P256_B_ec_prime_i31[] = {
 	0x00000108,
 	0x6FEE1803, 0x6229C4BD, 0x21B139BE, 0x327150AA,
 	0x3567802E, 0x3F7212ED, 0x012E4355, 0x782DD38D,
@@ -114,7 +114,7 @@ static inline const curve_params *
 id_to_curve(int curve)
 {
 	static const curve_params pp[] = {
-		{ P256_P, P256_B, P256_R2, 0x00000001,  65 },
+		{ P256_P, P256_B_ec_prime_i31, P256_R2, 0x00000001,  65 },
 		{ P384_P, P384_B, P384_R2, 0x00000001,  97 },
 		{ P521_P, P521_B, P521_R2, 0x00000001, 133 }
 	};
@@ -176,21 +176,21 @@ typedef struct {
 /*
  * Temporaries.
  */
-#define t1     6
-#define t2     7
-#define t3     8
-#define t4     9
-#define t5    10
-#define t6    11
-#define t7    12
+#define t1_ec_prime_i31     6
+#define t2_ec_prime_i31     7
+#define t3_ec_prime_i31     8
+#define t4_ec_prime_i31     9
+#define t5_ec_prime_i31    10
+#define t6_ec_prime_i31    11
+#define t7_ec_prime_i31    12
 
 /*
  * Extra scratch registers available when there is no second operand (e.g.
  * for "double" and "affine").
  */
-#define t8     3
-#define t9     4
-#define t10    5
+#define t8_ec_prime_i31    3
+#define t9_ec_prime_i31     4
+#define t10_ec_prime_i31    5
 
 /*
  * Doubling formulas are:
@@ -212,56 +212,56 @@ typedef struct {
  */
 static const uint16_t code_double[] = {
 	/*
-	 * Compute z^2 (in t1).
+	 * Compute z^2 (in t1_ec_prime_i31).
 	 */
-	MMUL(t1, Pz, Pz),
+	MMUL(t1_ec_prime_i31, Pz, Pz),
 
 	/*
-	 * Compute x-z^2 (in t2) and then x+z^2 (in t1).
+	 * Compute x-z^2 (in t2_ec_prime_i31) and then x+z^2 (in t1_ec_prime_i31).
 	 */
-	MSET(t2, Px),
-	MSUB(t2, t1),
-	MADD(t1, Px),
+	MSET(t2_ec_prime_i31, Px),
+	MSUB(t2_ec_prime_i31, t1_ec_prime_i31),
+	MADD(t1_ec_prime_i31, Px),
 
 	/*
-	 * Compute m = 3*(x+z^2)*(x-z^2) (in t1).
+	 * Compute m = 3*(x+z^2)*(x-z^2) (in t1_ec_prime_i31).
 	 */
-	MMUL(t3, t1, t2),
-	MSET(t1, t3),
-	MADD(t1, t3),
-	MADD(t1, t3),
+	MMUL(t3_ec_prime_i31, t1_ec_prime_i31, t2_ec_prime_i31),
+	MSET(t1_ec_prime_i31, t3_ec_prime_i31),
+	MADD(t1_ec_prime_i31, t3_ec_prime_i31),
+	MADD(t1_ec_prime_i31, t3_ec_prime_i31),
 
 	/*
-	 * Compute s = 4*x*y^2 (in t2) and 2*y^2 (in t3).
+	 * Compute s = 4*x*y^2 (in t2_ec_prime_i31) and 2*y^2 (in t3_ec_prime_i31).
 	 */
-	MMUL(t3, Py, Py),
-	MADD(t3, t3),
-	MMUL(t2, Px, t3),
-	MADD(t2, t2),
+	MMUL(t3_ec_prime_i31, Py, Py),
+	MADD(t3_ec_prime_i31, t3_ec_prime_i31),
+	MMUL(t2_ec_prime_i31, Px, t3_ec_prime_i31),
+	MADD(t2_ec_prime_i31, t2_ec_prime_i31),
 
 	/*
 	 * Compute x' = m^2 - 2*s.
 	 */
-	MMUL(Px, t1, t1),
-	MSUB(Px, t2),
-	MSUB(Px, t2),
+	MMUL(Px, t1_ec_prime_i31, t1_ec_prime_i31),
+	MSUB(Px, t2_ec_prime_i31),
+	MSUB(Px, t2_ec_prime_i31),
 
 	/*
 	 * Compute z' = 2*y*z.
 	 */
-	MMUL(t4, Py, Pz),
-	MSET(Pz, t4),
-	MADD(Pz, t4),
+	MMUL(t4_ec_prime_i31, Py, Pz),
+	MSET(Pz, t4_ec_prime_i31),
+	MADD(Pz, t4_ec_prime_i31),
 
 	/*
 	 * Compute y' = m*(s - x') - 8*y^4. Note that we already have
-	 * 2*y^2 in t3.
+	 * 2*y^2 in t3_ec_prime_i31.
 	 */
-	MSUB(t2, Px),
-	MMUL(Py, t1, t2),
-	MMUL(t4, t3, t3),
-	MSUB(Py, t4),
-	MSUB(Py, t4),
+	MSUB(t2_ec_prime_i31, Px),
+	MMUL(Py, t1_ec_prime_i31, t2_ec_prime_i31),
+	MMUL(t4_ec_prime_i31, t3_ec_prime_i31, t3_ec_prime_i31),
+	MSUB(Py, t4_ec_prime_i31),
+	MSUB(Py, t4_ec_prime_i31),
 
 	ENDCODE
 };
@@ -318,61 +318,61 @@ static const uint16_t code_double[] = {
  */
 static const uint16_t code_add[] = {
 	/*
-	 * Compute u1 = x1*z2^2 (in t1) and s1 = y1*z2^3 (in t3).
+	 * Compute u1 = x1*z2^2 (in t1_ec_prime_i31) and s1 = y1*z2^3 (in t3_ec_prime_i31).
 	 */
-	MMUL(t3, P2z, P2z),
-	MMUL(t1, P1x, t3),
-	MMUL(t4, P2z, t3),
-	MMUL(t3, P1y, t4),
+	MMUL(t3_ec_prime_i31, P2z, P2z),
+	MMUL(t1_ec_prime_i31, P1x, t3_ec_prime_i31),
+	MMUL(t4_ec_prime_i31, P2z, t3_ec_prime_i31),
+	MMUL(t3_ec_prime_i31, P1y, t4_ec_prime_i31),
 
 	/*
-	 * Compute u2 = x2*z1^2 (in t2) and s2 = y2*z1^3 (in t4).
+	 * Compute u2 = x2*z1^2 (in t2_ec_prime_i31) and s2 = y2*z1^3 (in t4_ec_prime_i31).
 	 */
-	MMUL(t4, P1z, P1z),
-	MMUL(t2, P2x, t4),
-	MMUL(t5, P1z, t4),
-	MMUL(t4, P2y, t5),
+	MMUL(t4_ec_prime_i31, P1z, P1z),
+	MMUL(t2_ec_prime_i31, P2x, t4_ec_prime_i31),
+	MMUL(t5_ec_prime_i31, P1z, t4_ec_prime_i31),
+	MMUL(t4_ec_prime_i31, P2y, t5_ec_prime_i31),
 
 	/*
-	 * Compute h = u2 - u1 (in t2) and r = s2 - s1 (in t4).
+	 * Compute h = u2 - u1 (in t2_ec_prime_i31) and r = s2 - s1 (in t4_ec_prime_i31).
 	 */
-	MSUB(t2, t1),
-	MSUB(t4, t3),
+	MSUB(t2_ec_prime_i31, t1_ec_prime_i31),
+	MSUB(t4_ec_prime_i31, t3_ec_prime_i31),
 
 	/*
 	 * Report cases where r = 0 through the returned flag.
 	 */
-	MTZ(t4),
+	MTZ(t4_ec_prime_i31),
 
 	/*
-	 * Compute u1*h^2 (in t6) and h^3 (in t5).
+	 * Compute u1*h^2 (in t6_ec_prime_i31) and h^3 (in t5_ec_prime_i31).
 	 */
-	MMUL(t7, t2, t2),
-	MMUL(t6, t1, t7),
-	MMUL(t5, t7, t2),
+	MMUL(t7_ec_prime_i31, t2_ec_prime_i31, t2_ec_prime_i31),
+	MMUL(t6_ec_prime_i31, t1_ec_prime_i31, t7_ec_prime_i31),
+	MMUL(t5_ec_prime_i31, t7_ec_prime_i31, t2_ec_prime_i31),
 
 	/*
 	 * Compute x3 = r^2 - h^3 - 2*u1*h^2.
-	 * t1 and t7 can be used as scratch registers.
+	 * t1_ec_prime_i31 and t7_ec_prime_i31 can be used as scratch registers.
 	 */
-	MMUL(P1x, t4, t4),
-	MSUB(P1x, t5),
-	MSUB(P1x, t6),
-	MSUB(P1x, t6),
+	MMUL(P1x, t4_ec_prime_i31, t4_ec_prime_i31),
+	MSUB(P1x, t5_ec_prime_i31),
+	MSUB(P1x, t6_ec_prime_i31),
+	MSUB(P1x, t6_ec_prime_i31),
 
 	/*
 	 * Compute y3 = r*(u1*h^2 - x3) - s1*h^3.
 	 */
-	MSUB(t6, P1x),
-	MMUL(P1y, t4, t6),
-	MMUL(t1, t5, t3),
-	MSUB(P1y, t1),
+	MSUB(t6_ec_prime_i31, P1x),
+	MMUL(P1y, t4_ec_prime_i31, t6_ec_prime_i31),
+	MMUL(t1_ec_prime_i31, t5_ec_prime_i31, t3_ec_prime_i31),
+	MSUB(P1y, t1_ec_prime_i31),
 
 	/*
 	 * Compute z3 = h*z1*z2.
 	 */
-	MMUL(t1, P1z, P2z),
-	MMUL(P1z, t1, t2),
+	MMUL(t1_ec_prime_i31, P1z, P2z),
+	MMUL(P1z, t1_ec_prime_i31, t2_ec_prime_i31),
 
 	ENDCODE
 };
@@ -387,29 +387,29 @@ static const uint16_t code_add[] = {
 static const uint16_t code_check[] = {
 
 	/* Convert x and y to Montgomery representation. */
-	MMUL(t1, P1x, P2x),
-	MMUL(t2, P1y, P2x),
-	MSET(P1x, t1),
-	MSET(P1y, t2),
+	MMUL(t1_ec_prime_i31, P1x, P2x),
+	MMUL(t2_ec_prime_i31, P1y, P2x),
+	MSET(P1x, t1_ec_prime_i31),
+	MSET(P1y, t2_ec_prime_i31),
 
-	/* Compute x^3 in t1. */
-	MMUL(t2, P1x, P1x),
-	MMUL(t1, P1x, t2),
+	/* Compute x^3 in t1_ec_prime_i31. */
+	MMUL(t2_ec_prime_i31, P1x, P1x),
+	MMUL(t1_ec_prime_i31, P1x, t2_ec_prime_i31),
 
-	/* Subtract 3*x from t1. */
-	MSUB(t1, P1x),
-	MSUB(t1, P1x),
-	MSUB(t1, P1x),
+	/* Subtract 3*x from t1_ec_prime_i31. */
+	MSUB(t1_ec_prime_i31, P1x),
+	MSUB(t1_ec_prime_i31, P1x),
+	MSUB(t1_ec_prime_i31, P1x),
 
 	/* Add b. */
-	MADD(t1, P2y),
+	MADD(t1_ec_prime_i31, P2y),
 
-	/* Compute y^2 in t2. */
-	MMUL(t2, P1y, P1y),
+	/* Compute y^2 in t2_ec_prime_i31. */
+	MMUL(t2_ec_prime_i31, P1y, P1y),
 
 	/* Compare y^2 with x^3 - 3*x + b; they must match. */
-	MSUB(t1, t2),
-	MTZ(t1),
+	MSUB(t1_ec_prime_i31, t2_ec_prime_i31),
+	MTZ(t1_ec_prime_i31),
 
 	/* Set z to 1 (in Montgomery representation). */
 	MMUL(P1z, P2x, P2z),
@@ -423,27 +423,27 @@ static const uint16_t code_check[] = {
  */
 static const uint16_t code_affine[] = {
 
-	/* Save z*R in t1. */
-	MSET(t1, P1z),
+	/* Save z*R in t1_ec_prime_i31. */
+	MSET(t1_ec_prime_i31, P1z),
 
-	/* Compute z^3 in t2. */
-	MMUL(t2, P1z, P1z),
-	MMUL(t3, P1z, t2),
-	MMUL(t2, t3, P2z),
+	/* Compute z^3 in t2_ec_prime_i31. */
+	MMUL(t2_ec_prime_i31, P1z, P1z),
+	MMUL(t3_ec_prime_i31, P1z, t2_ec_prime_i31),
+	MMUL(t2_ec_prime_i31, t3_ec_prime_i31, P2z),
 
-	/* Invert to (1/z^3) in t2. */
-	MINV(t2, t3, t4),
+	/* Invert to (1/z^3) in t2_ec_prime_i31. */
+	MINV(t2_ec_prime_i31, t3_ec_prime_i31, t4_ec_prime_i31),
 
 	/* Compute y. */
-	MSET(t3, P1y),
-	MMUL(P1y, t2, t3),
+	MSET(t3_ec_prime_i31, P1y),
+	MMUL(P1y, t2_ec_prime_i31, t3_ec_prime_i31),
 
-	/* Compute (1/z^2) in t3. */
-	MMUL(t3, t2, t1),
+	/* Compute (1/z^2) in t3_ec_prime_i31. */
+	MMUL(t3_ec_prime_i31, t2_ec_prime_i31, t1_ec_prime_i31),
 
 	/* Compute x. */
-	MSET(t2, P1x),
-	MMUL(P1x, t2, t3),
+	MSET(t2_ec_prime_i31, P1x),
+	MMUL(P1x, t2_ec_prime_i31, t3_ec_prime_i31),
 
 	ENDCODE
 };

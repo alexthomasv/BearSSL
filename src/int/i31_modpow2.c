@@ -40,6 +40,7 @@ br_i31_modpow_opt(uint32_t *x,
 	/*
 	 * Get modulus size.
 	 */
+	// TODO: declassify m[0]
 	mwlen = (m[0] + 63) >> 5;
 	mlen = mwlen * sizeof m[0];
 	mwlen += (mwlen & 1);
@@ -56,6 +57,80 @@ br_i31_modpow_opt(uint32_t *x,
 		return 0;
 	}
 	for (win_len = 5; win_len > 1; win_len --) {
+		__SMACK_code(
+			"assume {:loop_invariant} {:custom \"br_i31_modpow_opt\"} "
+			"{:free_var @} {:win_len @} {:mwlen @} {:twlen @} "
+	
+			"$or.i1("
+				// -------------------------------------------------------------
+				// CASE 5: MODIFIED
+				// Valid ONLY if win_len == 5 AND the math actually checks out.
+				// -------------------------------------------------------------
+				"$and.i1("
+					"$eq.i64(@, 5), "
+					// Check: ((1 << 5) + 1) * mwlen <= twlen
+					// Note: We use $ule (Less Equal) because this is the success condition
+					"$ule.i64($mul.i64($add.i64($shl.i64(1, 5), 1), @), @)" 
+				"), "
+	
+				"$or.i1("
+					// ---------------------------------------------------------
+					// CASE 4: Valid if win_len==4 AND calc(5) > twlen
+					// ---------------------------------------------------------
+					"$and.i1("
+						"$eq.i64(@, 4), "
+						// Note: We use $ugt (Greater Than) here because this is a failure check
+						"$ugt.i64($mul.i64($add.i64($shl.i64(1, 5), 1), @), @)"
+					"), "
+	
+					"$or.i1("
+						// -----------------------------------------------------
+						// CASE 3: Valid if win_len==3 AND calc(5) > twlen AND calc(4) > twlen
+						// -----------------------------------------------------
+						"$and.i1("
+							"$eq.i64(@, 3), "
+							"$and.i1("
+								 "$ugt.i64($mul.i64($add.i64($shl.i64(1, 5), 1), @), @), "
+								 "$ugt.i64($mul.i64($add.i64($shl.i64(1, 4), 1), @), @)"
+							")"
+						"), "
+	
+						// -----------------------------------------------------
+						// CASE 2: Valid if win_len==2 AND calc(5, 4, 3) > twlen
+						// -----------------------------------------------------
+						"$and.i1("
+							"$eq.i64(@, 2), "
+							"$and.i1("
+								 "$ugt.i64($mul.i64($add.i64($shl.i64(1, 5), 1), @), @), "
+								 "$and.i1("
+									  "$ugt.i64($mul.i64($add.i64($shl.i64(1, 4), 1), @), @), "
+									  "$ugt.i64($mul.i64($add.i64($shl.i64(1, 3), 1), @), @)"
+								 ")"
+							")"
+						")"
+					")"
+				")"
+			") == 1;",
+	
+			// --- ARGUMENTS ---
+			
+			// 1. HEADER ARGS
+			win_len, win_len, mwlen, twlen,
+	
+			// 2. LOGIC ARGS
+			
+			// Case 5 (Now takes 3 args to check the math)
+			win_len, mwlen, twlen,
+			
+			// Case 4 (3 args)
+			win_len, mwlen, twlen,
+			
+			// Case 3 (5 args)
+			win_len, mwlen, twlen, mwlen, twlen,
+			
+			// Case 2 (7 args)
+			win_len, mwlen, twlen, mwlen, twlen, mwlen, twlen
+		);
 		if ((((uint32_t)1 << win_len) + 1) * mwlen <= twlen) {
 			break;
 		}
@@ -112,7 +187,30 @@ br_i31_modpow_opt(uint32_t *x,
 	 */
 	acc = 0;
 	acc_len = 0;
+	const unsigned char *e_init = e;
+	size_t elen_init = elen;
 	while (acc_len > 0 || elen > 0) {
+		__SMACK_code(
+			"assume {:loop_invariant} {:custom \"e_buffer_consistency\"} "
+			"{:free_var @} {:e @} {:e_init @} {:elen @} {:elen_init @} "
+			
+			"$and.i1("
+				// 1. Length Bound: current length <= initial length
+				"$ule.i64(@, @), " 
+		
+				// 2. Pointer Arithmetic: e == e_init + (elen_init - elen)
+				"$eq.i64(@, $add.i64(@, $sub.i64(@, @))) "
+			") == 1;",
+			// --- ARGUMENTS ---
+			// 0. Metadata
+			e, e, e_init, elen, elen_init,
+		
+			// 1. Length Bound (elen <= elen_init)
+			elen, elen_init,
+		
+			// 2. Pointer Arithmetic (e, e_init, elen_init, elen)
+			e, e_init, elen_init, elen
+		);
 		int i, k;
 		uint32_t bits;
 

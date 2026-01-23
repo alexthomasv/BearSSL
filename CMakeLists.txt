@@ -64,6 +64,11 @@ add_smack_target(bearssl_test_decrypt
         ${CMAKE_CURRENT_SOURCE_DIR}/src/int/i15_muladd.c
         ${CMAKE_CURRENT_SOURCE_DIR}/src/rsa/rsa_i15_priv.c)
 
+add_smack_target(bearssl_test_stripped
+    ENTRY_POINT br_sslio_write_all_wrapper
+    SOURCES
+        output/sliced_x.c
+)
 
 add_smack_target(bearssl_test_pkcs1_i15
     ENTRY_POINT sign_wrapper
@@ -118,6 +123,38 @@ add_smack_target(bearssl_test_pkcs1_i31
         ${CMAKE_CURRENT_SOURCE_DIR}/src/rsa/rsa_i31_priv.c
         ${CMAKE_CURRENT_SOURCE_DIR}/src/rsa/rsa_i31_pkcs1_sign.c
         ${CMAKE_CURRENT_SOURCE_DIR}/src/rsa/rsa_pkcs1_sig_pad.c)
+
+
+set(PMS_SOURCES ${ALL_C_SOURCES})
+list(REMOVE_ITEM PMS_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src/ssl/ssl_hs_client.c")
+
+add_smack_target(bearssl_test_pms_ecdh
+    ENTRY_POINT pms_ecdh_wrapper
+    INCLUDE_DIRS
+        ${TLS_INCLUDE_DIRS}
+    SOURCES
+        ${CMAKE_CURRENT_SOURCE_DIR}/pms_ecdh_harness.c
+        ${PMS_SOURCES}
+)
+
+
+add_executable(bearssl_test_pms_ecdh_native 
+    ${CMAKE_CURRENT_SOURCE_DIR}/pms_ecdh_harness.c 
+    ${PMS_SOURCES}
+)
+
+target_include_directories(bearssl_test_pms_ecdh_native
+    PRIVATE
+        ${TLS_INCLUDE_DIRS}
+)
+
+target_compile_definitions(bearssl_test_pms_ecdh_native
+    PRIVATE              # only while compiling this target
+    TEST             # expands to ‘-DTEST’
+    COMPILE
+    
+)
+target_compile_options(bearssl_test_pms_ecdh_native PRIVATE -g -O0)
 
 add_executable(bearssl_test_native bearssl_test_harness.c ${ALL_C_SOURCES})
 target_include_directories(bearssl_test_native
