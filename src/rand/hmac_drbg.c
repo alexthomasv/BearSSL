@@ -43,7 +43,6 @@ br_hmac_drbg_init(br_hmac_drbg_context *ctx,
 void
 br_hmac_drbg_generate(br_hmac_drbg_context *ctx, void *out, size_t len)
 {
-	printf("in br_hmac_drbg_generate\n");
 	const br_hash_class *dig;
 	br_hmac_key_context kc;
 	br_hmac_context hc;

@@ -4,18 +4,24 @@
 #include <bearssl.h>
 #include "bearssl_rand.h"
 
-int verify_ske_wrapper(unsigned char *ctx, int hash, int use_rsa, size_t sig_len, unsigned char *xc, unsigned char *pub_key){
+int verify_ske_wrapper(unsigned char *ctx, int hash, int use_rsa, size_t sig_len, unsigned char *xc, unsigned char *n_data, size_t n_size, unsigned char *e_data, size_t e_size){
 
 	public_in(__SMACK_value(ctx));
     public_in(__SMACK_value(hash));
     public_in(__SMACK_value(use_rsa));
     public_in(__SMACK_value(sig_len));
     public_in(__SMACK_value(xc));
-    public_in(__SMACK_value(pub_key));
+    public_in(__SMACK_value(n_data));
+    public_in(__SMACK_value(n_size));
+    public_in(__SMACK_value(e_data));
+    public_in(__SMACK_value(e_size));
 
 	// The Client Context (Public memory layout)
     // We treat the bulk of the struct as public.
     public_in(__SMACK_values(ctx, 3720));
+    public_in(__SMACK_values(xc, 3176));
+    public_in(__SMACK_values(n_data, 128));
+    public_in(__SMACK_values(e_data, 3));
 
     // The Random Number Generator State (144+ bytes)
     // This is the source of the Ephemeral Private Key. 
@@ -30,15 +36,25 @@ int verify_ske_wrapper(unsigned char *ctx, int hash, int use_rsa, size_t sig_len
 
     br_ssl_client_context *cc = (br_ssl_client_context *)ctx;
     br_x509_minimal_context *min_xc = (br_x509_minimal_context *)xc;
-    cc->eng.x509ctx = (const br_x509_class **)&min_xc;
-    min_xc->pkey.key.ec.q = (unsigned char *)pub_key;
-    min_xc->pkey.key.ec.qlen = 65;
+    // cc->eng.x509ctx = (const br_x509_class **)&min_xc;
+    // min_xc->pkey.key.ec.q = (unsigned char *)pub_key;
+    // min_xc->pkey.key.ec.qlen = 65;
+
+    // min_xc->vtable = &br_x509_minimal_vtable;
+    // cc->eng.iec = &br_ec_p256_m15;            
+    // cc->eng.iecdsa = &br_ecdsa_i15_vrfy_asn1;
+    // cc->eng.mhash.impl[br_sha256_ID - 1] = &br_sha256_vtable;
+
 
     min_xc->vtable = &br_x509_minimal_vtable;
-    cc->eng.iec = &br_ec_p256_m15;            
-    cc->eng.iecdsa = &br_ecdsa_i15_vrfy_asn1;
-    cc->eng.mhash.impl[br_sha256_ID - 1] = &br_sha256_vtable;
+    min_xc->pkey.key.rsa.n = (unsigned char *)n_data;
+    min_xc->pkey.key.rsa.nlen = n_size;
+    min_xc->pkey.key.rsa.e = (unsigned char *)e_data;
+    min_xc->pkey.key.rsa.elen = e_size;
 
+    br_ssl_engine_set_x509(&cc->eng, &min_xc->vtable);
+    cc->eng.irsavrfy = br_rsa_i31_pkcs1_vrfy;
+    br_ssl_engine_set_hash(&cc->eng, br_sha256_ID, &br_sha256_vtable);
     return verify_SKE_sig((br_ssl_client_context *)ctx, hash, use_rsa, sig_len);
 }
 
@@ -563,6 +579,8 @@ const unsigned char RAW_CTX_DATA[3720] = {
     0xF0, 0x06, 0xC0, 0xBE, 0xEA, 0x5E, 0x00, 0x00
 };
 
+#include <stddef.h>
+
 int main(void) {
     printf("[Harness] Loading Snapshot State...\n");
 
@@ -570,31 +588,19 @@ int main(void) {
     memcpy(&ctx, RAW_CTX_DATA, sizeof(ctx));
     memcpy(&xc, RAW_XC_DATA, sizeof(xc));
 
-    // -------------------------------------------------------------------------
-    // 2. POINTER REPAIR (CRITICAL FIXES)
-    // -------------------------------------------------------------------------
-    
-    // A. REPAIR VTABLES
-    // The snapshot has vtable pointers from the old process. Link them to this binary.
     xc.vtable = &br_x509_minimal_vtable;
-
-    // B. REPAIR KEY POINTERS INSIDE MINIMAL CONTEXT
-    // 'xc' contains pointers xc.pkey.key.rsa.n -> (Old Generator Address).
-    // If we don't fix this, xm_get_pkey returns a pointer to garbage, causing Segfault (pk=0x8) or Bad Sig.
     xc.pkey.key.rsa.n = (unsigned char *)RAW_N_DATA;
     xc.pkey.key.rsa.nlen = sizeof(RAW_N_DATA);
     xc.pkey.key.rsa.e = (unsigned char *)RAW_E_DATA;
     xc.pkey.key.rsa.elen = sizeof(RAW_E_DATA);
 
-    // C. REPAIR ENGINE LINKS
-    // Link Engine -> Minimal Validator
+    printf("[DEBUG] xc.err : %d\n", xc.err);
+    size_t offset = offsetof(br_x509_minimal_context, err);
+    printf("[DEBUG] offset: %zu\n", offset);
+    printf("[DEBUG] RAW_XC_DATA[0]: %x\n", RAW_XC_DATA[0]);
+
     br_ssl_engine_set_x509(&ctx.eng, &xc.vtable);
-    
-    // Link Engine -> RSA Verifier (i31)
     ctx.eng.irsavrfy = br_rsa_i31_pkcs1_vrfy;
-    
-    // Link Engine -> SHA-256 Hasher
-    // (Generator zeroed this out, so we must restore it or verification fails)
     br_ssl_engine_set_hash(&ctx.eng, br_sha256_ID, &br_sha256_vtable);
 
     // -------------------------------------------------------------------------

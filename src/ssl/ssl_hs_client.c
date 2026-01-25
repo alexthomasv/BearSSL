@@ -149,7 +149,7 @@ verify_SKE_sig(br_ssl_client_context *ctx,
 	unsigned char hv[64], head[4];
 	size_t hv_len;
 
-	xc = ctx->eng.x509ctx;
+	xc = ctx->eng.x509ctx; // ctx->eng $p144
 	pk = g_get_pkey((*xc)->get_pkey, xc, NULL);
 	// pk = (*xc)->get_pkey(xc, NULL);
 	br_multihash_zero(&mhc);
@@ -195,19 +195,26 @@ verify_SKE_sig(br_ssl_client_context *ctx,
 			hash_oid, hv_len, &pk->key.rsa, tmp)
 			|| g_memcmp(tmp, hv, hv_len) != 0)
 		{
+			printf("[ERROR] BAD SIGNATURE\n");
 			return BR_ERR_BAD_SIGNATURE;
 		}
 	} else {
 		// if (!ctx->eng.iecdsa(ctx->eng.iec, hv, hv_len, &pk->key.ec,
 		// 	ctx->eng.pad, sig_len))
+		printf("iecdsa: %p, %p\n", pk, &pk->key.ec);
 		if (!g_iecdsa(ctx->eng.iecdsa, ctx->eng.iec, hv, hv_len, &pk->key.ec,
 			ctx->eng.pad, sig_len))
 		{
+			printf("[ERROR] BAD SIGNATURE\n");
 			return BR_ERR_BAD_SIGNATURE;
 		}
 	}
 	return 0;
 }
+
+static int
+verify_SKE_sig_stub(br_ssl_client_context *ctx,
+	int hash, int use_rsa, size_t sig_len);
 
 /*
  * Perform client-side ECDH (or ECDHE). The point that should be sent to
@@ -291,6 +298,8 @@ make_pms_ecdh(br_ssl_client_context *ctx, unsigned ecdhe, int prf_id)
 	memcpy(ctx->eng.pad, point, glen);
 	return (int)glen;
 }
+
+static int make_pms_ecdh_stub(br_ssl_client_context *ctx, unsigned ecdhe, int prf_id);
 
 /*
  * Perform full static ECDH. This occurs only in the context of client
@@ -1268,7 +1277,11 @@ br_ssl_hs_client_run(void *t0ctx)
 	unsigned ecdhe = T0_POP();
 	int x;
 
+#ifdef TEST
 	x = make_pms_ecdh(CTX, ecdhe, prf_id);
+#else
+	x = make_pms_ecdh_stub(CTX, ecdhe, prf_id);
+#endif
 	if (x < 0) {
 		br_ssl_engine_fail(ENG, -x);
 		T0_CO();
@@ -1795,7 +1808,14 @@ br_ssl_hs_client_run(void *t0ctx)
 	int use_rsa = T0_POPi();
 	int hash = T0_POPi();
 
+#ifdef TEST
+	printf("[ERROR] verify-SKE-sig use_rsa: %d\n", use_rsa);
+	printf("[ERROR] verify-SKE-sig hash: %d\n", hash);
+	printf("[ERROR] verify-SKE-sig sig_len: %zu\n", sig_len);
 	T0_PUSH(verify_SKE_sig(CTX, hash, use_rsa, sig_len));
+#else
+	T0_PUSH(verify_SKE_sig_stub(CTX, hash, use_rsa, sig_len));
+#endif
 
 				}
 				break;

@@ -81,7 +81,7 @@ const br_x509_pkey *g_get_pkey(void *fn_pointer,
 	if (fn_pointer == &xm_get_pkey) {
 		return xm_get_pkey(ctx, usages);
 	} else {
-		printf("g_get_pkey: %p\n", fn_pointer);
+		printf("[ERROR] g_get_pkey: %p\n", fn_pointer);
 		__VERIFIER_assume(0);
 	}
 }
@@ -216,9 +216,7 @@ uint32_t g_br_block_ctr_run(void *fn_pointer, const br_block_ctr_class *const *c
 unsigned char *generic_encrypt(void *fn_pointer, const br_sslrec_out_class **ctx,
 		int record_type, unsigned version,
 		void *plaintext, size_t *len){
-	printf("generic_encrypt: %p\n", fn_pointer);
 	if (fn_pointer == &clear_encrypt) {
-		printf("clear_encrypt: %p\n", fn_pointer);
 		return clear_encrypt(ctx, record_type, version, plaintext, len);
 	} 
 	else if (fn_pointer == &chapol_encrypt) {
@@ -237,7 +235,7 @@ unsigned char *generic_encrypt(void *fn_pointer, const br_sslrec_out_class **ctx
 	// 	return cbc_encrypt(ctx, record_type, version, plaintext, len);
 	// } 
 	else {
-		printf("generic_encrypt: %p, %p, %p\n", fn_pointer, clear_encrypt, &clear_encrypt);
+		printf("[ERROR] generic_encrypt: %p, %p, %p\n", fn_pointer, clear_encrypt, &clear_encrypt);
 		__VERIFIER_assume(0);
 	}
 }
@@ -258,6 +256,7 @@ unsigned char *generic_decrypt(void *fn_pointer, const br_sslrec_in_class **ctx,
 	// 	return cbc_decrypt(ctx, record_type, version, ciphertext, len);
 	// } 
 	else {
+		printf("[ERROR] generic_decrypt: %p\n", fn_pointer);
 		__VERIFIER_assume(0);
 	}
 }
@@ -268,6 +267,7 @@ void generic_ipoly(void *fn_pointer, const void *key, const void *iv,
 	if (fn_pointer == &br_poly1305_ctmul_run) {
 		br_poly1305_ctmul_run(key, iv, data, len, aad, aad_len, tag, ichacha, encrypt);
 	} else {
+		printf("[ERROR] generic_ipoly: %p\n", fn_pointer);
 		__VERIFIER_assume(0);
 	}
 }
@@ -277,7 +277,7 @@ uint32_t generic_chacha(void *fn_pointer, const void *key,
 	if (fn_pointer == &br_chacha20_ct_run) {
 		return br_chacha20_ct_run(key, iv, cc, data, len);
 	} else {
-		printf("generic_chacha: %p\n", fn_pointer);
+		printf("[ERROR] generic_chacha: %p\n", fn_pointer);
 		__VERIFIER_assume(0);
 	}
 }
@@ -286,7 +286,7 @@ void generic_ghash(void *fn_pointer, void *y, const void *h, const void *data, s
 	if (fn_pointer == &br_ghash_ctmul) {
 		br_ghash_ctmul64(y, h, data, len);
 	} else {
-		printf("generic_ghash: %p\n", fn_pointer);
+		printf("[ERROR] generic_ghash: %p\n", fn_pointer);
 		__VERIFIER_assume(0);
 	}
 }
@@ -296,7 +296,7 @@ void g_br_block_init(void *fn_pointer, const br_block_cbcenc_class *const *ctx,
 	if (fn_pointer == &br_aes_ct64_ctrcbc_init) {
 		br_aes_ct64_ctrcbc_init(ctx, key, key_len);
 	} else {
-		printf("g_br_block_init: %p\n", fn_pointer);
+		printf("[ERROR] g_br_block_init: %p\n", fn_pointer);
 		__VERIFIER_assume(0);
 	}
 }
@@ -306,7 +306,7 @@ void g_br_block_encrypt(void *fn_pointer, const br_block_ctrcbc_class *const *ct
 	if (fn_pointer == &br_aes_ct64_ctrcbc_encrypt) {
 		br_aes_ct64_ctrcbc_encrypt(ctx, ctr, cbcmac, data, len);
 	} else {
-		printf("g_br_block_encrypt: %p\n", fn_pointer);
+		printf("[ERROR] g_br_block_encrypt: %p\n", fn_pointer);
 		__VERIFIER_assume(0);
 	}
 }
@@ -316,7 +316,7 @@ void g_br_block_decrypt(void *fn_pointer, const br_block_ctrcbc_class *const *ct
 	if (fn_pointer == &br_aes_ct64_ctrcbc_decrypt) {
 		br_aes_ct64_ctrcbc_decrypt(ctx, ctr, cbcmac, data, len);
 	} else {
-		printf("g_br_block_decrypt: %p\n", fn_pointer);
+		printf("[ERROR] g_br_block_decrypt: %p\n", fn_pointer);
 		__VERIFIER_assume(0);
 	}
 }
@@ -326,7 +326,7 @@ void g_br_block_ctr(void *fn_pointer, const br_block_ctrcbc_class *const *ctx,
 	if (fn_pointer == &br_aes_ct64_ctrcbc_ctr) {
 		br_aes_ct64_ctrcbc_ctr(ctx, ctr, data, len);
 	} else {
-		printf("g_br_block_ctr: %p\n", fn_pointer);
+		printf("[ERROR] g_br_block_ctr: %p\n", fn_pointer);
 		__VERIFIER_assume(0);
 	}
 }
@@ -336,7 +336,7 @@ void g_br_block_mac(void *fn_pointer, const br_block_cbcenc_class *const *ctx,
 	if (fn_pointer == &br_aes_ct64_ctrcbc_mac) {
 		br_aes_ct64_ctrcbc_mac(ctx, cbcmac, data, len);
 	} else {
-		printf("g_br_block_mac: %p\n", fn_pointer);
+		printf("[ERROR] g_br_block_mac: %p\n", fn_pointer);
 		__VERIFIER_assume(0);
 	}
 }
@@ -361,7 +361,7 @@ void generic_hash_init(void *fn_pointer, const br_hash_class **ctx){
 		br_sha512_init(ctx);
 	} 
 	else {
-		printf("generic_hash_init: %p\n", fn_pointer);
+		printf("[ERROR] generic_hash_init: %p\n", fn_pointer);
 		__VERIFIER_assume(0);
 	}
 }
@@ -386,7 +386,7 @@ void generic_hash_update(void *fn_pointer, const br_hash_class *const *ctx, cons
 	// 	br_sha512_update(ctx, data, len);
 	// } 
 	else {
-		printf("generic_hash_update: %p\n", fn_pointer);
+		printf("[ERROR] generic_hash_update: %p\n", fn_pointer);
 		__VERIFIER_assume(0);
 	}
 }
@@ -411,7 +411,7 @@ void generic_hash_out(void *fn_pointer, const br_hash_class *const *ctx, void *d
 	// 	br_sha512_out(ctx, dst);
 	// } 
 	else {
-		printf("generic_hash_out: %p\n", fn_pointer);
+		printf("[ERROR] generic_hash_out: %p\n", fn_pointer);
 		__VERIFIER_assume(0);
 	}
 }
@@ -436,7 +436,7 @@ uint64_t generic_hash_state(void *fn_pointer, const br_hash_class *const *ctx, v
 	// 	return br_sha512_state(ctx, out);
 	// } 
 	else {
-		printf("generic_hash_state: %p\n", fn_pointer);
+		printf("[ERROR] generic_hash_state: %p\n", fn_pointer);
 		__VERIFIER_assume(0);
 	}
 }
@@ -461,7 +461,7 @@ void generic_hash_set_state(void *fn_pointer, const br_hash_class *const *ctx, v
 	// 	br_sha512_set_state(ctx, stb, count);
 	// } 
 	else {
-		printf("generic_set_state: %p\n", fn_pointer);
+		printf("[ERROR] generic_set_state: %p\n", fn_pointer);
 		__VERIFIER_assume(0);
 	}
 }
@@ -488,6 +488,7 @@ int generic_check_length(void *fn_pointer, const br_sslrec_in_class **ctx, size_
 uint32_t generic_muladd(void *fn_pointer, unsigned char *A, const unsigned char *B, size_t len,
 	const unsigned char *x, size_t xlen,
 	const unsigned char *y, size_t ylen, int curve){
+	printf("[ERROR] generic_muladd: %p\n", fn_pointer);
 	__VERIFIER_assume(0);
 	// if (fn_pointer == &ec_c_25519_i15_api_muladd) {
 	// 	return ec_c_25519_i15_api_muladd(A, B, len, x, xlen, y, ylen, curve);
@@ -502,7 +503,7 @@ uint32_t generic_muladd(void *fn_pointer, unsigned char *A, const unsigned char 
 	// 	return ec_c_25519_m31_api_muladd(A, B, len, x, xlen, y, ylen, curve);
 	// } 
 	// else {
-	// 	printf("generic_muladd: %p\n", fn_pointer);
+	// 	printf("[ERROR] generic_muladd: %p\n", fn_pointer);
 	// 	__VERIFIER_assume(0);
 	// }
 }

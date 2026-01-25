@@ -137,13 +137,33 @@ add_smack_target(bearssl_test_pms_ecdh
         ${PMS_SOURCES}
 )
 
+add_smack_target(bearssl_test_verify_ske
+    ENTRY_POINT verify_ske_wrapper
+    INCLUDE_DIRS
+        ${TLS_INCLUDE_DIRS}
+    SOURCES
+        ${CMAKE_CURRENT_SOURCE_DIR}/verify_ske_harness.c
+        ${PMS_SOURCES}
+)
+
 
 add_executable(bearssl_test_pms_ecdh_native 
     ${CMAKE_CURRENT_SOURCE_DIR}/pms_ecdh_harness.c 
     ${PMS_SOURCES}
 )
 
+add_executable(bearssl_test_verify_ske_native 
+    ${CMAKE_CURRENT_SOURCE_DIR}/verify_ske_harness.c 
+    ${PMS_SOURCES}
+)
+
+
 target_include_directories(bearssl_test_pms_ecdh_native
+    PRIVATE
+        ${TLS_INCLUDE_DIRS}
+)
+
+target_include_directories(bearssl_test_verify_ske_native
     PRIVATE
         ${TLS_INCLUDE_DIRS}
 )
@@ -154,7 +174,16 @@ target_compile_definitions(bearssl_test_pms_ecdh_native
     COMPILE
     
 )
+
+target_compile_definitions(bearssl_test_verify_ske_native
+    PRIVATE              # only while compiling this target
+    TEST             # expands to ‘-DTEST’
+    COMPILE
+    
+)
+
 target_compile_options(bearssl_test_pms_ecdh_native PRIVATE -g -O0)
+target_compile_options(bearssl_test_verify_ske_native PRIVATE -g -O0)
 
 add_executable(bearssl_test_native bearssl_test_harness.c ${ALL_C_SOURCES})
 target_include_directories(bearssl_test_native

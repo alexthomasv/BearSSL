@@ -36,7 +36,15 @@ br_ccopy(uint32_t ctl, void *dst, const void *src, size_t len)
 
 	d = dst;
 	s = src;
-	while (len -- > 0) {
+	while (len > 0) {
+        __SMACK_code(
+            "assume {:loop_invariant} "
+            "$ule.i64(@, @) == 1;", 
+            
+            // Arguments
+            len,    // Current length
+            len_init   // Initial length
+        );
 		__SMACK_code(
             "assume {:loop_invariant} {:custom \"br_ccopy_functional_correctness\"} "
             "{:free_var @} {:d @} {:dst @} {:s @} {:src @} " // existing vars
@@ -97,5 +105,6 @@ br_ccopy(uint32_t ctl, void *dst, const void *src, size_t len)
 		y = *d;
 		*d = MUX(ctl, x, y);
 		d ++;
+        len --;
 	}
 }

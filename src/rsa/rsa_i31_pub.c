@@ -53,6 +53,7 @@ br_rsa_i31_public(unsigned char *x, size_t xlen,
 		n ++;
 		nlen --;
 	}
+	printf("[DEBUG] nlen: %d, xlen: %d, BR_MAX_RSA_SIZE >> 3: %d\n", nlen, xlen, BR_MAX_RSA_SIZE >> 3);
 	if (nlen == 0 || nlen > (BR_MAX_RSA_SIZE >> 3) || xlen != nlen) {
 		return 0;
 	}

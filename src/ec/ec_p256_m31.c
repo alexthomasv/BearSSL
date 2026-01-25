@@ -84,9 +84,37 @@ le30_to_be8(unsigned char *dst, size_t len, const uint32_t *src)
 	uint32_t acc;
 	int acc_len;
 
+	size_t len_i = len;
+    const uint32_t *src_i = src;
+
 	acc = 0;
 	acc_len = 0;
-	while (len -- > 0) {
+	while (len > 0) {
+		__SMACK_code(
+            "assume {:loop_invariant} "
+            "$ule.i64(@, @) == 1;", 
+            
+            // Arguments
+            len,    // Current length
+            len_i   // Initial length
+        );
+		__SMACK_code(
+            "assume {:loop_invariant} "
+            "$eq.i64("
+                "@" ","                                           
+                "$add.i64(@, $mul.i64($udiv.i64($add.i64($mul.i64($sub.i64(@, @), 8), @), 30), 4))" 
+            ") == 1;",
+            
+            // --- ARGUMENTS ---
+            // Left Side
+            src,
+            
+            // Right Side
+            src_i,      // Base address
+            len_i, len, // Bytes written = (len_i - len)
+            acc_len     // Buffered bits
+        );
+		len --;
 		if (acc_len < 8) {
 			uint32_t w;
 

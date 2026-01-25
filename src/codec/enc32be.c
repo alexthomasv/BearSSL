@@ -23,6 +23,7 @@
  */
 
 #include "inner.h"
+#include "g_header.h"
 
 /* see inner.h */
 void
@@ -31,8 +32,40 @@ br_range_enc32be(void *dst, const uint32_t *v, size_t num)
 	unsigned char *buf;
 
 	buf = dst;
-	while (num -- > 0) {
+    const uint32_t *v_start = v;
+	size_t num_i = num;
+	while (num > 0) {
+		__SMACK_code(
+            "assume {:loop_invariant} "
+            "$ule.i64(@, @) == 1;" 
+            ,
+            num, num_i
+        );
+
+        // --- 2. Buffer Pointer Invariant ---
+        __SMACK_code(
+            "assume {:loop_invariant} "
+            "$eq.i64(@, $add.i64(@, $mul.i64($sub.i64(@, @), 4))) == 1;"
+            ,
+            buf,     // Current buf
+            dst,     // Start buf
+            num_i,   // Max count
+            num      // Current count
+        );
+
+        // --- 3. Input Pointer (v) Invariant ---
+        // Note: We use * 4 because pointers in LLVM IR are just byte addresses
+        __SMACK_code(
+            "assume {:loop_invariant} "
+            "$eq.i64(@, $add.i64(@, $mul.i64($sub.i64(@, @), 4))) == 1;"
+            ,
+            v,       // Current v
+            v_start, // Start v
+            num_i,   // Max count
+            num      // Current count
+        );
 		br_enc32be(buf, *v ++);
 		buf += 4;
+		num--;
 	}
 }

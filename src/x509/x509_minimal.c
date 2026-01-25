@@ -300,6 +300,7 @@ xm_get_pkey(const br_x509_class *const *ctx, unsigned *usages)
 		}
 		return &((br_x509_minimal_context *)(void *)ctx)->pkey;
 	} else {
+		printf("[ERROR] xm_get_pkey: %d\n", cc->err);
 		return NULL;
 	}
 }

@@ -4,7 +4,7 @@
 #include <bearssl.h>
 #include "bearssl_rand.h"
 
-void pms_ecdh_wrapper(unsigned char *ctx, unsigned ecdhe, int prf_id){
+int pms_ecdh_wrapper(unsigned char *ctx, unsigned ecdhe, int prf_id){
 
 	public_in(__SMACK_value(ctx));
     public_in(__SMACK_value(ecdhe));
@@ -30,7 +30,7 @@ void pms_ecdh_wrapper(unsigned char *ctx, unsigned ecdhe, int prf_id){
     br_hmac_drbg_init(&((br_ssl_client_context *)ctx)->eng.rng, &br_sha256_vtable, "seed", 4);
     ((br_ssl_client_context *)ctx)->eng.session.version = BR_TLS12; 
 
-	make_pms_ecdh((br_ssl_client_context *)ctx, ecdhe, prf_id);
+	return make_pms_ecdh((br_ssl_client_context *)ctx, ecdhe, prf_id);
 }
 
 #ifdef TEST

@@ -208,21 +208,44 @@ sha2small_update(br_sha224_context *cc, const void *data, size_t len)
 	buf = data;
 	ptr = (size_t)cc->count & 63;
 	cc->count += (uint64_t)len;
+	uint64_t count_init = cc->count;
 	while (len > 0) {
-		size_t clen;
+		// INVARIANT: The buffer pointer 'ptr' always tracks the consumption 
+        // of the total count vs the remaining length.
+        __SMACK_code(
+            "assume {:loop_invariant} {:custom \"sha2small_update\"} "
+            "{:ptr @}"
+            "$eq.i64("
+                "@, "                                     // Left: ptr
+                "$and.i64($sub.i64(@, @), 63)"            // Right: (count - len) & 63
+            ") == 1;",
+            
+            // --- ARGUMENTS ---
+            // Left Side
+			(uint64_t)ptr,
+            (uint64_t)ptr,
+            
+            // Right Side
+            count_init, 
+            (uint64_t)len
+        );
 
-		clen = 64 - ptr;
-		if (clen > len) {
-			clen = len;
-		}
-		memcpy(cc->buf + ptr, buf, clen);
-		ptr += clen;
-		buf += clen;
-		len -= clen;
-		if (ptr == 64) {
-			br_sha2small_round(cc->buf, cc->val);
-			ptr = 0;
-		}
+        if (len < (64 - ptr)) {
+            memcpy(cc->buf + ptr, buf, len); // ptr is 0 here ($i14597 == 0)
+            ptr += len;
+            buf += len;
+            len = 0;
+        } else {
+            memcpy(cc->buf + ptr, buf, 64 - ptr);
+            buf += (64 - ptr);
+            len -= (64 - ptr);
+            ptr = 64;
+        }
+
+        if (ptr == 64) {
+            br_sha2small_round(cc->buf, cc->val);
+            ptr = 0;
+        }
 	}
 }
 
