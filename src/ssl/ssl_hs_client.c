@@ -214,7 +214,9 @@ verify_SKE_sig(br_ssl_client_context *ctx,
 
 static int
 verify_SKE_sig_stub(br_ssl_client_context *ctx,
-	int hash, int use_rsa, size_t sig_len);
+	int hash, int use_rsa, size_t sig_len){
+		return 0;
+	}
 
 /*
  * Perform client-side ECDH (or ECDHE). The point that should be sent to
@@ -282,7 +284,7 @@ make_pms_ecdh(br_ssl_client_context *ctx, unsigned ecdhe, int prf_id)
 
 	memcpy(point, point_src, glen);
 	// if (!ctx->eng.iec->mul(point, glen, key, olen, curve)) {
-	if (!g_mul(ctx->eng.iec->mul, point, glen, key, olen, curve)) {
+	if (!g_mul(ctx->eng.iec->mul, point, glen, key, olen, curve)) { // result of g_mul is secret?
 		return -BR_ERR_INVALID_ALGORITHM;
 	}
 
@@ -299,8 +301,48 @@ make_pms_ecdh(br_ssl_client_context *ctx, unsigned ecdhe, int prf_id)
 	return (int)glen;
 }
 
-static int make_pms_ecdh_stub(br_ssl_client_context *ctx, unsigned ecdhe, int prf_id);
+static int make_pms_ecdh_stub(br_ssl_client_context *ctx, unsigned ecdhe, int prf_id){
+	const unsigned char SNAPSHOT_MASTER_SECRET[48] = {
+		0x0E, 0x67, 0x37, 0x15, 0x30, 0xA3, 0x4C, 0xB0, 0x5D, 0xCC, 0x25, 0x61, 0x83, 0xA0, 0x0A, 0x58,
+		0xA4, 0x6D, 0x5D, 0x8F, 0xAB, 0xD5, 0xB6, 0x8D, 0xCD, 0xCF, 0x00, 0x77, 0x0B, 0x21, 0xAB, 0xD1,
+		0xF2, 0xBF, 0x11, 0x26, 0xC3, 0x26, 0x48, 0xB5, 0xCD, 0xBF, 0xFB, 0x8C, 0x97, 0x1D, 0x27, 0xB8
+	};
+	
+	#define SNAPSHOT_PUBKEY_LEN 32
+	const unsigned char SNAPSHOT_CLIENT_PUBKEY[32] = {
+		0x7A, 0x41, 0x15, 0xE0, 0xB7, 0x5F, 0x23, 0xCB, 0x75, 0x6C, 0xC2, 0x3D, 0xB4, 0x4C, 0x44, 0xA6,
+		0x83, 0x70, 0xD6, 0x7C, 0xCB, 0x49, 0xAF, 0x73, 0x5F, 0xFE, 0x66, 0x3F, 0xAF, 0xC5, 0x19, 0x48
+	};
+	
+	const unsigned char SNAPSHOT_RNG_STATE[144] = {
+		0x40, 0xF7, 0x19, 0xAE, 0xE3, 0x59, 0x00, 0x00, 0xAC, 0xFB, 0xD9, 0xCB, 0x33, 0x1E, 0x31, 0x0C,
+		0x2B, 0x32, 0x26, 0x16, 0xF9, 0x91, 0x75, 0x7B, 0xBA, 0x9F, 0xBE, 0x7F, 0xE8, 0x64, 0x44, 0x18,
+		0xEF, 0x9C, 0x0F, 0xDD, 0xCB, 0x17, 0x00, 0x62, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x85, 0x1B, 0x26, 0x80, 0xD1, 0x79, 0xFF, 0xB4,
+		0xAB, 0x8A, 0x8C, 0xC7, 0x25, 0xAD, 0xD1, 0x5B, 0x13, 0x3A, 0x75, 0xCA, 0xE9, 0x83, 0x4B, 0xAC,
+		0x20, 0x4C, 0x6C, 0xB6, 0xC0, 0x8B, 0x60, 0x9C, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xE0, 0xF6, 0x19, 0xAE, 0xE3, 0x59, 0x00, 0x00
+	};
 
+	memcpy(ctx->eng.session.master_secret, SNAPSHOT_MASTER_SECRET, 48);
+    ctx->eng.session.version = BR_TLS12; // Ensure version is set if not already
+
+    // B. Restore Client Public Key (Critical for ClientKeyExchange)
+    // The caller expects this data to be waiting in the 'pad'.
+    memcpy(ctx->eng.pad, SNAPSHOT_CLIENT_PUBKEY, SNAPSHOT_PUBKEY_LEN);
+
+    // C. Restore RNG (Critical for consistency)
+    // We overwrite the RNG with the state it HAD after generating the key.
+    memcpy(&ctx->eng.rng, SNAPSHOT_RNG_STATE, sizeof(ctx->eng.rng));
+    
+    // FIX: Restore RNG Vtable
+    // The memcpy overwrote the vtable pointer with a potentially invalid address 
+    // from the snapshot generator. We must point it to the local function table.
+    ctx->eng.rng.vtable = &br_hmac_drbg_vtable;
+	return SNAPSHOT_PUBKEY_LEN;
+}
 /*
  * Perform full static ECDH. This occurs only in the context of client
  * authentication with certificates: the server uses an EC public key,
@@ -371,7 +413,6 @@ make_client_sign(br_ssl_client_context *ctx)
 	// 	ctx->client_auth_vtable, ctx->hash_id, hv_len,
 	// 	ctx->eng.pad, sizeof ctx->eng.pad);
 }
-
 
 
 static const unsigned char t0_datablock[] = {
@@ -1278,7 +1319,8 @@ br_ssl_hs_client_run(void *t0ctx)
 	int x;
 
 #ifdef TEST
-	x = make_pms_ecdh(CTX, ecdhe, prf_id);
+	// x = make_pms_ecdh(CTX, ecdhe, prf_id);
+	x = make_pms_ecdh_stub(CTX, ecdhe, prf_id);
 #else
 	x = make_pms_ecdh_stub(CTX, ecdhe, prf_id);
 #endif
@@ -1809,10 +1851,8 @@ br_ssl_hs_client_run(void *t0ctx)
 	int hash = T0_POPi();
 
 #ifdef TEST
-	printf("[ERROR] verify-SKE-sig use_rsa: %d\n", use_rsa);
-	printf("[ERROR] verify-SKE-sig hash: %d\n", hash);
-	printf("[ERROR] verify-SKE-sig sig_len: %zu\n", sig_len);
-	T0_PUSH(verify_SKE_sig(CTX, hash, use_rsa, sig_len));
+	// T0_PUSH(verify_SKE_sig(CTX, hash, use_rsa, sig_len));
+	T0_PUSH(verify_SKE_sig_stub(CTX, hash, use_rsa, sig_len));
 #else
 	T0_PUSH(verify_SKE_sig_stub(CTX, hash, use_rsa, sig_len));
 #endif

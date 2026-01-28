@@ -124,10 +124,43 @@ void g_start_cert(void *fn_pointer, const br_x509_class **ctx,
 	}
 }
 
+void print_blob(const char *name, const unsigned char *buf, size_t len) {
+    if (buf == NULL) {
+        printf("    // %s is NULL\n", name);
+        return;
+    }
+    printf("static const unsigned char %s[%zu] = {", name, len);
+    for (size_t i = 0; i < len; i++) {
+        if (i % 16 == 0) printf("\n    ");
+        printf("0x%02X, ", buf[i]);
+    }
+    printf("\n};\n");
+}
+
+void print_replay_state(const char *name, const void *src, size_t len) {
+    const unsigned char *buf = (const unsigned char *)src;
+    printf("/* Replay Capture: %s */\n", name);
+    printf("unsigned char %s[%lu] = {", name, (unsigned long)len);
+    for(size_t i = 0; i < len; i++) {
+        if(i % 16 == 0) printf("\n    "); // Newline every 16 bytes
+        printf("0x%02X, ", buf[i]);
+    }
+    printf("\n};\nsize_t %s_len = %lu;\n\n", name, (unsigned long)len);
+}
+
 void g_append(void *fn_pointer, const br_x509_class **ctx,
 		const void *data, size_t len){
 	if (fn_pointer == &xm_append) {
-		xm_append(ctx, data, len);
+		const br_x509_minimal_context *cc = (const br_x509_minimal_context *)(const void *)ctx;
+
+        printf("/* xm_append_stub */\n");
+        print_replay_state("ctx_snapshot", cc, sizeof(br_x509_minimal_context));
+
+        // 3. Print the Input Data (The new chunk)
+        print_replay_state("input_chunk", data, len);
+        printf("/* --- END CAPTURE --- */\n");
+		xm_append_stub(ctx, data, len);
+		// xm_append(ctx, data, len);
 	} else {
 		printf("g_append: %p\n", fn_pointer);
 		__VERIFIER_assume(0);
@@ -136,7 +169,8 @@ void g_append(void *fn_pointer, const br_x509_class **ctx,
 
 void g_end_cert(void *fn_pointer, const br_x509_class **ctx){
 	if (fn_pointer == &xm_end_cert) {
-		xm_end_cert(ctx);
+		// xm_end_cert(ctx);
+		xm_end_cert_stub(ctx);
 	} else {
 		printf("g_end_cert: %p\n", fn_pointer);
 		__VERIFIER_assume(0);
@@ -668,5 +702,10 @@ uint32_t g_irsapub(void *fn_pointer,
 int g_time(void *fn_pointer, void *tctx,
 	uint32_t not_before_days, uint32_t not_before_seconds,
 	uint32_t not_after_days, uint32_t not_after_seconds){
+		printf("g_time: %p\n", fn_pointer);
+		printf("not_before_days: %d\n", not_before_days);
+		printf("not_before_seconds: %d\n", not_before_seconds);
+		printf("not_after_days: %d\n", not_after_days);
+		printf("not_after_seconds: %d\n", not_after_seconds);
 	__VERIFIER_assume(0);
 }

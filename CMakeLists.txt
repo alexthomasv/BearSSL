@@ -128,6 +128,9 @@ add_smack_target(bearssl_test_pkcs1_i31
 set(PMS_SOURCES ${ALL_C_SOURCES})
 list(REMOVE_ITEM PMS_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src/ssl/ssl_hs_client.c")
 
+set(XML_SOURCES ${ALL_C_SOURCES})
+list(REMOVE_ITEM XML_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src/x509/x509_minimal.c")
+
 add_smack_target(bearssl_test_pms_ecdh
     ENTRY_POINT pms_ecdh_wrapper
     INCLUDE_DIRS
@@ -158,12 +161,23 @@ add_executable(bearssl_test_verify_ske_native
 )
 
 
+add_executable(bearssl_test_xm_append_native 
+    ${CMAKE_CURRENT_SOURCE_DIR}/xm_append_harness.c 
+    ${XML_SOURCES}
+)
+
+
 target_include_directories(bearssl_test_pms_ecdh_native
     PRIVATE
         ${TLS_INCLUDE_DIRS}
 )
 
 target_include_directories(bearssl_test_verify_ske_native
+    PRIVATE
+        ${TLS_INCLUDE_DIRS}
+)
+
+target_include_directories(bearssl_test_xm_append_native
     PRIVATE
         ${TLS_INCLUDE_DIRS}
 )
@@ -182,8 +196,16 @@ target_compile_definitions(bearssl_test_verify_ske_native
     
 )
 
+target_compile_definitions(bearssl_test_xm_append_native
+    PRIVATE              # only while compiling this target
+    TEST             # expands to ‘-DTEST’
+    COMPILE
+    
+)
+
 target_compile_options(bearssl_test_pms_ecdh_native PRIVATE -g -O0)
 target_compile_options(bearssl_test_verify_ske_native PRIVATE -g -O0)
+target_compile_options(bearssl_test_xm_append_native PRIVATE -g -O0)
 
 add_executable(bearssl_test_native bearssl_test_harness.c ${ALL_C_SOURCES})
 target_include_directories(bearssl_test_native
@@ -196,6 +218,7 @@ target_compile_definitions(bearssl_test_native
     TEST             # expands to ‘-DTEST’
     COMPILE
 )
+target_compile_options(bearssl_test_native PRIVATE -g -O0)
 target_compile_options(bearssl_test_native PRIVATE
     $<$<AND:$<COMPILE_LANGUAGE:C>,$<C_COMPILER_ID:GNU,Clang>>:
         -Werror=implicit-function-declaration

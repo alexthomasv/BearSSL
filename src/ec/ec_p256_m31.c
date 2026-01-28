@@ -99,6 +99,24 @@ le30_to_be8(unsigned char *dst, size_t len, const uint32_t *src)
             len_i   // Initial length
         );
 		__SMACK_code(
+			"assume {:loop_invariant} "
+			"$urem.i64($add.i64(@, $mul.i64($sub.i64(@, @), 8)), 30) == 0;",
+			
+			// Arguments: acc_len + (len_i - len) * 8
+			acc_len, len_i, len
+		);
+		__SMACK_code(
+            "assume {:loop_invariant} "
+            "$and.i1("
+                "$sge.i64(@, 0), "  // Check 1: acc_len >= 0
+                "$slt.i64(@, 30)"   // Check 2: acc_len < 30
+            ") == 1;",
+
+            // Arguments
+            acc_len, 
+            acc_len
+        );
+		__SMACK_code(
             "assume {:loop_invariant} "
             "$eq.i64("
                 "@" ","                                           
@@ -654,7 +672,7 @@ reduce_final_f256(uint32_t *d)
 	for (i = 0; i < 9; i ++) {
 		uint32_t w;
 
-		w = d[i] - F256[i] - cc;
+		w = d[i] - F256[i] - cc; // bad load starts here: secret dependency 
 		cc = w >> 31;
 		t[i] = w & 0x3FFFFFFF;
 	}
@@ -1090,8 +1108,8 @@ p256_decode(p256_jacobian *P, const void *src, size_t len)
 	 * than the modulus.
 	 */
 	tx[8] = be8_to_le30(tx, buf + 1, 32);
-	ty[8] = be8_to_le30(ty, buf + 33, 32);
-	bad |= reduce_final_f256(tx);
+	ty[8] = be8_to_le30(ty, buf + 33, 32); // be8_to_le30(ty, buf + 33, 32) is secret here
+	bad |= reduce_final_f256(tx); // tx[8] is secret
 	bad |= reduce_final_f256(ty);
 
 	/*
@@ -1169,7 +1187,7 @@ p256_mul(p256_jacobian *P, const unsigned char *x, size_t xlen)
 	while (xlen -- > 0) {
 		int k;
 
-		for (k = 6; k >= 0; k -= 2) {
+		for (k = 6; k >= 0; k -= 2) { // TODO: LOOP INVARIANT
 			uint32_t bits;
 			uint32_t bnz;
 

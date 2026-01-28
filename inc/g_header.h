@@ -386,6 +386,13 @@ extern void xm_start_cert(const br_x509_class **ctx, uint32_t length);
 
 extern void xm_append(const br_x509_class **ctx, const unsigned char *buf, size_t len);
 
+extern void xm_append_stub(const br_x509_class **ctx, const unsigned char *buf, size_t len);
+
+extern void xm_end_cert_stub(const br_x509_class **ctx);
+
+void print_blob(const char *name, const unsigned char *buf, size_t len);
+
+
 extern const br_x509_pkey *
 xm_get_pkey(const br_x509_class *const *ctx, unsigned *usages);
 
