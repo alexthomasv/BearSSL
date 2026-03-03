@@ -49,35 +49,45 @@ br_i31_encode(void *dst, size_t len, const uint32_t *x)
             "assume {:loop_invariant} "
             "$and.i1("
                 // 1. Bit Conservation Formula
-                // 31 * (k - 1) == 8 * (start_len - len) + acc_len
-                "$eq.i64("
-                    "$mul.i64(31, $sub.i64(@, 1)), "    
-                    "$add.i64("                         
-                        "$mul.i64(8, $sub.i64(@, @)), " 
-                        "@"                             
-                    ")"
-                "), "
+                "$eq.i64($mul.i64(31, $sub.i64(@, 1)), $add.i64($mul.i64(8, $sub.i64(@, @)), @)), "
                 "$and.i1("
-                    // 2. Length Safety (len <= start_len)
-                    "$sle.i64(@, @), "
-
-                    // 3. Buffer Pointer Consistency
-                    // buf == buf_init - (start_len - len)
-                    // This ensures 'buf' has moved backwards exactly as many bytes as we have processed.
-                    "$eq.i64(@, $sub.i64(@, $sub.i64(@, @)))"
+                    // 2. Length Safety (0 <= len <= start_len)
+                    "$and.i1($sge.i64(@, 0), $sle.i64(@, @)), "
+                    "$and.i1("
+                        // 3. Buffer Pointer Consistency (Math)
+                        "$eq.i64(@, $sub.i64(@, $sub.i64(@, @))), "
+                        "$and.i1("
+                            // 4. *** THE FIX: Pointer Memory Bounds ***
+                            // buf >= buf_init - start_len AND buf <= buf_init
+                            "$and.i1($uge.i64(@, $sub.i64(@, @)), $ule.i64(@, @)), "
+                            "$and.i1("
+                                // 5. acc_len Bounds (0 <= acc_len <= 31)
+                                "$and.i1($sge.i64(@, 0), $sle.i64(@, 31)), "
+                                // 6. k Bounds (k >= 1)
+                                "$sge.i64(@, 1)"
+                            ")"
+                        ")"
+                    ")"
                 ")"
             ") == 1;",
             // --- ARGUMENTS ---
-            // 1. Bit Conservation
-            k,                  // LHS
-            start_len, len,     // RHS term 1
-            acc_len,            // RHS term 2
+            // 1. Bit Conservation (k, start_len, len, acc_len)
+            k, start_len, len, acc_len,
             
-            // 2. Length Safety
-            len, start_len,
+            // 2. Length Safety (len, len, start_len)
+            len, len, start_len,
             
-            // 3. Buffer Pointer Consistency
-            buf, buf_init, start_len, len
+            // 3. Buffer Pointer Consistency (buf, buf_init, start_len, len)
+            buf, buf_init, start_len, len,
+            
+            // 4. Pointer Memory Bounds (buf, buf_init, start_len, buf, buf_init)
+            buf, buf_init, start_len, buf, buf_init,
+            
+            // 5. acc_len Bounds (acc_len, acc_len)
+            acc_len, acc_len,
+            
+            // 6. k Bounds (k)
+            k
         );
 		uint32_t w;
 

@@ -44,7 +44,7 @@ br_i31_decode_reduce(uint32_t *x,
 	/*
 	 * Special case for an invalid (null) modulus.
 	 */
-	if (m_ebitlen == 0) {
+	if (m_ebitlen == 0) { // Doesn't go here
 		x[0] = 0;
 		return;
 	}
@@ -62,7 +62,7 @@ br_i31_decode_reduce(uint32_t *x,
 	m_rbitlen = (m_ebitlen & 31) + (m_rbitlen << 5) - m_rbitlen;
 	mblen = (m_rbitlen + 7) >> 3;
 	k = mblen - 1;
-	if (k >= len) {
+	if (k >= len) { // TODO: doesn't go here
 		br_i31_decode(x, src, len);
 		x[0] = m_ebitlen;
 		return;
@@ -93,7 +93,7 @@ br_i31_decode_reduce(uint32_t *x,
 		); 
 		uint32_t v;
 
-		v = buf[k ++];
+		v = buf[k ++]; // declassify v?
 		if (acc_len >= 23) {
 			acc_len -= 23;
 			acc <<= (8 - acc_len);

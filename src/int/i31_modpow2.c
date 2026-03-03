@@ -153,7 +153,8 @@ br_i31_modpow_opt(uint32_t *x,
 		base = t2 + mwlen;
 		for (u = 2; u < ((unsigned)1 << win_len); u ++) {
 			__SMACK_code(
-				"assume {:loop_invariant} "
+				"assume {:loop_invariant} {:custom \"i31_modpow2_window_invariant\"}"
+				"{:base @} {:t2 @} {:mwlen @} {:u @} "
 				"$eq.i64("
 				  "@"                                           // LHS: base
 				  ", "
@@ -165,6 +166,7 @@ br_i31_modpow_opt(uint32_t *x,
 					")"
 				  ")"
 				") == 1;",
+				base, t2, mwlen, u,
 				base, t2, mwlen, u
 			);
 			br_i31_montymul(base + mwlen, base, x, m, m0i);

@@ -153,12 +153,12 @@ void g_append(void *fn_pointer, const br_x509_class **ctx,
 	if (fn_pointer == &xm_append) {
 		const br_x509_minimal_context *cc = (const br_x509_minimal_context *)(const void *)ctx;
 
-        printf("/* xm_append_stub */\n");
-        print_replay_state("ctx_snapshot", cc, sizeof(br_x509_minimal_context));
+        // printf("/* xm_append_stub */\n");
+        // print_replay_state("ctx_snapshot", cc, sizeof(br_x509_minimal_context));
 
-        // 3. Print the Input Data (The new chunk)
-        print_replay_state("input_chunk", data, len);
-        printf("/* --- END CAPTURE --- */\n");
+        // // 3. Print the Input Data (The new chunk)
+        // print_replay_state("input_chunk", data, len);
+        // printf("/* --- END CAPTURE --- */\n");
 		xm_append_stub(ctx, data, len);
 		// xm_append(ctx, data, len);
 	} else {

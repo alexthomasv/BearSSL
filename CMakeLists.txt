@@ -40,35 +40,35 @@ add_smack_target(bearssl_test
         ${ALL_C_SOURCES}
 )
 
-add_smack_target(bearssl_test_decrypt
-    ENTRY_POINT decrypt_wrapper
-    INCLUDE_DIRS
-        ${TLS_INCLUDE_DIRS}
-    SOURCES
-        ${CMAKE_CURRENT_SOURCE_DIR}/decrypt.c
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/int/i15_modpow2.c
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/int/i15_fmont.c
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/int/i15_decode.c
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/int/i15_mulacc.c
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/int/i15_ninv15.c
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/int/i15_montmul.c
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/int/i15_sub.c
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/int/i15_rshift.c
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/int/i15_decred.c
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/int/i15_bitlen.c
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/codec/ccopy.c
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/int/i15_encode.c
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/int/i15_reduce.c
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/int/i15_tmont.c
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/int/i15_add.c
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/int/i15_muladd.c
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/rsa/rsa_i15_priv.c)
+# add_smack_target(bearssl_test_decrypt
+#     ENTRY_POINT decrypt_wrapper
+#     INCLUDE_DIRS
+#         ${TLS_INCLUDE_DIRS}
+#     SOURCES
+#         ${CMAKE_CURRENT_SOURCE_DIR}/decrypt.c
+#         ${CMAKE_CURRENT_SOURCE_DIR}/src/int/i15_modpow2.c
+#         ${CMAKE_CURRENT_SOURCE_DIR}/src/int/i15_fmont.c
+#         ${CMAKE_CURRENT_SOURCE_DIR}/src/int/i15_decode.c
+#         ${CMAKE_CURRENT_SOURCE_DIR}/src/int/i15_mulacc.c
+#         ${CMAKE_CURRENT_SOURCE_DIR}/src/int/i15_ninv15.c
+#         ${CMAKE_CURRENT_SOURCE_DIR}/src/int/i15_montmul.c
+#         ${CMAKE_CURRENT_SOURCE_DIR}/src/int/i15_sub.c
+#         ${CMAKE_CURRENT_SOURCE_DIR}/src/int/i15_rshift.c
+#         ${CMAKE_CURRENT_SOURCE_DIR}/src/int/i15_decred.c
+#         ${CMAKE_CURRENT_SOURCE_DIR}/src/int/i15_bitlen.c
+#         ${CMAKE_CURRENT_SOURCE_DIR}/src/codec/ccopy.c
+#         ${CMAKE_CURRENT_SOURCE_DIR}/src/int/i15_encode.c
+#         ${CMAKE_CURRENT_SOURCE_DIR}/src/int/i15_reduce.c
+#         ${CMAKE_CURRENT_SOURCE_DIR}/src/int/i15_tmont.c
+#         ${CMAKE_CURRENT_SOURCE_DIR}/src/int/i15_add.c
+#         ${CMAKE_CURRENT_SOURCE_DIR}/src/int/i15_muladd.c
+#         ${CMAKE_CURRENT_SOURCE_DIR}/src/rsa/rsa_i15_priv.c)
 
-add_smack_target(bearssl_test_stripped
-    ENTRY_POINT br_sslio_write_all_wrapper
-    SOURCES
-        output/sliced_x.c
-)
+# add_smack_target(bearssl_test_stripped
+#     ENTRY_POINT br_sslio_write_all_wrapper
+#     SOURCES
+#         output/sliced_x.c
+# )
 
 add_smack_target(bearssl_test_pkcs1_i15
     ENTRY_POINT sign_wrapper

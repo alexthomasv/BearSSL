@@ -41,11 +41,15 @@ br_i31_muladd_small(uint32_t *x, uint32_t z, const uint32_t *m)
 	 * leak that length.
 	 */
 	// TODO: declassify m[0]
+	__SMACK_code(
+		"assume {:custom \"br_i31_muladd_small\"} "
+		"{:m @} true;", m
+	);
 	m_bitlen = m[0];
 	if (m_bitlen == 0) {
 		return;
 	}
-	if (m_bitlen <= 31) {
+	if (m_bitlen <= 31) { // Doesn't go here
 		uint32_t lo;
 
 		hi = x[1] >> 1;
@@ -83,7 +87,7 @@ br_i31_muladd_small(uint32_t *x, uint32_t z, const uint32_t *m)
 	 *   u-2 <= q <= u
 	 */
 	hi = x[mlen];
-	if (mblr == 0) {
+	if (mblr == 0) { // TODO: Doesn't go here
 		a0 = x[mlen];
 		g_memmove(x + 2, x + 1, (mlen - 1) * sizeof *x);
 		x[1] = z;

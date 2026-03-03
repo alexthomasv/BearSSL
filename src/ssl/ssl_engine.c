@@ -1051,6 +1051,7 @@ jump_handshake(br_ssl_engine_context *cc, int action)
 	 * input data, then it may allow for output data to be produced,
 	 * in case of a shared in/out buffer.
 	 */
+	printf("jump_handshake: %p\n", cc);
 	for (;;) {
 		size_t hlen_in, hlen_out;
 
@@ -1086,6 +1087,7 @@ jump_handshake(br_ssl_engine_context *cc, int action)
 
 		cc->hlen_in = hlen_in;
 		cc->hlen_out = hlen_out;
+		printf("cc->hlen_in: %zu, cc->hlen_out: %zu\n", cc->hlen_in, cc->hlen_out);
 		cc->action = action;
 		generic_hs_run(cc->hsrun, &cc->cpu);
 		// cc->hsrun(&cc->cpu);

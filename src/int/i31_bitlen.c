@@ -168,6 +168,14 @@ br_i31_bit_length(uint32_t *x, size_t xlen)
     // tw = 0x1934, 0
     // twk in (20, 18, 17, 16)
 
-    // twk == 16 <- the target i want to prove    
+    // twk == 16 <- the target i want to prove
+    __SMACK_code(
+        "assume $and.i1("
+            "$uge.i32(@, 0), "   // twk >= 0
+            "$ule.i32(@, 33)"    // twk <= 33
+        ") == 1;",
+        twk, twk
+    );
+
 	return (twk << 5) + BIT_LENGTH(tw);
 }

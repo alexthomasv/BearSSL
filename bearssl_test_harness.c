@@ -394,51 +394,51 @@ state_str(int st)
 
 void dump_ssl_context_sizes(void)
 {
-    puts("=== Memory Layout & Sizes (in bytes) ===");
+    // puts("=== Memory Layout & Sizes (in bytes) ===");
     
-    /* 1. The Top-Level Client Context */
-    printf("br_ssl_client_context (Total): %zu\n", sizeof(br_ssl_client_context));
+    // /* 1. The Top-Level Client Context */
+    // printf("br_ssl_client_context (Total): %zu\n", sizeof(br_ssl_client_context));
     
     /* We use a dummy pointer to get member sizes without an instance */
     br_ssl_client_context *sc = NULL; 
 
-    printf("  eng (The Engine)    : %zu\n", sizeof(sc->eng));
-    printf("  min_clienthello_len : %zu\n", sizeof(sc->min_clienthello_len));
-    printf("  hashes              : %zu\n", sizeof(sc->hashes));
-    printf("  server_curve        : %zu\n", sizeof(sc->server_curve));
-    printf("  client_auth_vtable  : %zu\n", sizeof(sc->client_auth_vtable));
-    printf("  auth_type           : %zu\n", sizeof(sc->auth_type));
-    printf("  hash_id             : %zu\n", sizeof(sc->hash_id));
+    // printf("  eng (The Engine)    : %zu\n", sizeof(sc->eng));
+    // printf("  min_clienthello_len : %zu\n", sizeof(sc->min_clienthello_len));
+    // printf("  hashes              : %zu\n", sizeof(sc->hashes));
+    // printf("  server_curve        : %zu\n", sizeof(sc->server_curve));
+    // printf("  client_auth_vtable  : %zu\n", sizeof(sc->client_auth_vtable));
+    // printf("  auth_type           : %zu\n", sizeof(sc->auth_type));
+    // printf("  hash_id             : %zu\n", sizeof(sc->hash_id));
     
-    /* 2. The Client Auth Union (mTLS) */
-    printf("  client_auth (UNION) : %zu\n", sizeof(sc->client_auth));
-    printf("    -> single_rsa     : %zu\n", sizeof(sc->client_auth.single_rsa));
-    printf("    -> single_ec      : %zu\n", sizeof(sc->client_auth.single_ec));
+    // /* 2. The Client Auth Union (mTLS) */
+    // printf("  client_auth (UNION) : %zu\n", sizeof(sc->client_auth));
+    // printf("    -> single_rsa     : %zu\n", sizeof(sc->client_auth.single_rsa));
+    // printf("    -> single_ec      : %zu\n", sizeof(sc->client_auth.single_ec));
 
-    puts("\n--- Deep Dive: The Engine (sc->eng) ---");
+    // puts("\n--- Deep Dive: The Engine (sc->eng) ---");
     /* Accessing types inside the engine structure */
     br_ssl_engine_context *eng = NULL;
 
     /* 3. The "Crown Jewels" (Critical Secrets) */
-    printf("  session (Master Secret): %zu\n", sizeof(eng->session));
-    printf("  rng (Random State)     : %zu\n", sizeof(eng->rng));
-    printf("  pad (Pre-Master Buffer): %zu\n", sizeof(eng->pad));
+    // printf("  session (Master Secret): %zu\n", sizeof(eng->session));
+    // printf("  rng (Random State)     : %zu\n", sizeof(eng->rng));
+    // printf("  pad (Pre-Master Buffer): %zu\n", sizeof(eng->pad));
 
     /* 4. The Polymorphic Unions (Traffic Keys) */
     /* This proves the union size is determined by the largest member */
     
-    puts("\n  [IN Union - Read Keys]");
-    printf("  eng->in (TOTAL UNION)  : %zu  <-- MARK THIS SIZE PRIVATE\n", sizeof(eng->in));
-    printf("    -> cbc (AES/DES+HMAC): %zu\n", sizeof(eng->in.cbc));
-    printf("    -> gcm (AES-GCM)     : %zu\n", sizeof(eng->in.gcm));
-    printf("    -> chapol (ChaCha20) : %zu\n", sizeof(eng->in.chapol));
-    printf("    -> ccm (AES-CCM)     : %zu\n", sizeof(eng->in.ccm));
+    // puts("\n  [IN Union - Read Keys]");
+    // printf("  eng->in (TOTAL UNION)  : %zu  <-- MARK THIS SIZE PRIVATE\n", sizeof(eng->in));
+    // printf("    -> cbc (AES/DES+HMAC): %zu\n", sizeof(eng->in.cbc));
+    // printf("    -> gcm (AES-GCM)     : %zu\n", sizeof(eng->in.gcm));
+    // printf("    -> chapol (ChaCha20) : %zu\n", sizeof(eng->in.chapol));
+    // printf("    -> ccm (AES-CCM)     : %zu\n", sizeof(eng->in.ccm));
 
-    puts("\n  [OUT Union - Write Keys]");
-    printf("  eng->out (TOTAL UNION) : %zu  <-- MARK THIS SIZE PRIVATE\n", sizeof(eng->out));
-    printf("    -> cbc (AES/DES+HMAC): %zu\n", sizeof(eng->out.cbc));
-    printf("    -> gcm (AES-GCM)     : %zu\n", sizeof(eng->out.gcm));
-    printf("    -> chapol (ChaCha20) : %zu\n", sizeof(eng->out.chapol));
+    // puts("\n  [OUT Union - Write Keys]");
+    // printf("  eng->out (TOTAL UNION) : %zu  <-- MARK THIS SIZE PRIVATE\n", sizeof(eng->out));
+    // printf("    -> cbc (AES/DES+HMAC): %zu\n", sizeof(eng->out.cbc));
+    // printf("    -> gcm (AES-GCM)     : %zu\n", sizeof(eng->out.gcm));
+    // printf("    -> chapol (ChaCha20) : %zu\n", sizeof(eng->out.chapol));
 }
 
 void dump_ssl_client(const br_ssl_client_context *sc)

@@ -972,8 +972,47 @@ br_ssl_hs_client_run(void *t0ctx)
 	dp = ((t0_context *)t0ctx)->dp;
 	rp = ((t0_context *)t0ctx)->rp;
 	ip = ((t0_context *)t0ctx)->ip;
+
+	uint32_t *dp_base = dp;
+	uint32_t *rp_base = rp;
+	uintptr_t offset_cpu = __builtin_offsetof(br_ssl_engine_context, cpu);
+    uintptr_t offset_rng = __builtin_offsetof(br_ssl_engine_context, rng);
+
+	printf("br_ssl_hs_client_run: %p\n", t0ctx);
 	goto t0_next;
 	for (;;) {
+		__SMACK_code(
+            "assume {:loop_invariant} {:custom \"br_t0_dp_bounds\"} "
+            "{:dp @} {:base @} "
+            "$and.i1("
+                // 1. Lower Bound Check: dp >= dp_base
+                "$uge.i64(@, @), "
+                // 2. Upper Bound Check: dp <= dp_base + 128
+                // Note: We add 128 because pointers are byte-addressed (32 * 4 bytes)
+                "$ule.i64(@, $add.i64(@, 128))"
+            ") == 1;",
+            // Variable mappings for the {:names}
+            dp, dp_base,
+            // Arguments for the logical expression
+            dp, dp_base,  // For the $uge check
+            dp, dp_base   // For the $ule check
+        );
+		__SMACK_code(
+            "assume {:loop_invariant} {:custom \"br_t0_rp_bounds\"} "
+            "{:rp @} {:base @} "
+            "$and.i1("
+                // 1. Lower Bound Check: rp >= rp_base
+                "$uge.i64(@, @), "
+                // 2. Upper Bound Check: rp <= rp_base + 128
+                "$ule.i64(@, $add.i64(@, 128))"
+            ") == 1;",
+            // Variable mappings
+            rp, rp_base,
+            // Arguments for logical expression
+            rp, rp_base,  // For $uge
+            rp, rp_base   // For $ule
+        );
+
 		uint32_t t0x;
 
 	t0_next:

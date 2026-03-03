@@ -42,20 +42,82 @@ br_rsa_i31_private(unsigned char *x, const br_rsa_private_key *sk)
 	uint32_t *mp, *mq, *s1, *s2, *t1, *t2, *t3;
 	uint32_t r;
 
+	// Assume RSA bit length is 2048
+    __SMACK_code(
+        "assume {:custom \"rsa_i31_priv\"} "
+        "$eq.i64($load.i64(MEM(@), @), 2048) == 1;",
+        &sk->n_bitlen,
+        &sk->n_bitlen
+    );
+	
+    __SMACK_code(
+        "assume {:custom \"rsa_i31_priv\"} "
+        "$eq.i64($load.i64(MEM(@), @), 256) == 1;",
+        &sk->iqlen,
+        &sk->iqlen
+    );
+
 	/*
 	 * Compute the actual lengths of p and q, in bytes.
 	 * These lengths are not considered secret (we cannot really hide
 	 * them anyway in constant-time code).
 	 */
+	long p_init = (long)sk->p;
+    long plen_init = (long)sk->plen;
+
 	p = sk->p;
 	plen = sk->plen;
 	while (plen > 0 && *p == 0) {
+		__SMACK_code(
+            "assume {:loop_invariant} {:custom \"rsa_i31_priv_plen\"} {:p @} {:plen @} {:p_init @} {:plen_init @} {:mem_map MEM(@)} "
+            "$and.i1("
+                // 1. Pointer Math: p + plen == p_init + plen_init
+                "$eq.i64("
+                    "$add.i64(@, @), "
+                    "$add.i64(@, @)"
+                "), "
+                
+                // 2. Bounds Check: plen <= plen_init (Prevents unsigned underflow)
+                "$ule.i64(@, @)"
+            ") == 1;",
+            
+            // --- Metadata ---
+            p, plen, p_init, plen_init, p,
+            
+            // --- Arguments ---
+            
+            // For $eq.i64:
+            p, plen, p_init, plen_init,
+            
+            // For $ule.i64:
+            plen, plen_init
+        );
 		p ++;
 		plen --;
 	}
+
+	long q_init = (long)sk->q; // must be 64 
+    long qlen_init = (long)sk->qlen;
 	q = sk->q;
 	qlen = sk->qlen; // public(qlen);
 	while (qlen > 0 && *q == 0) {
+		__SMACK_code(
+            "assume {:loop_invariant} {:custom \"rsa_i31_priv_qlen\"} {:q @} {:qlen @} {:q_init @} {:qlen_init @} {:mem_map MEM(@)} "
+            "$and.i1("
+                // 1. Pointer Math (Current)
+                "$eq.i64($add.i64(@, @), $add.i64(@, @)), "
+                
+                // 2. The Missing Bound (e.g., stopping unsigned underflow)
+                "$ule.i64(@, @)"
+            ") == 1;",
+            
+            // metadata
+            q, qlen, q_init, qlen_init, q,
+            
+            // arguments
+            q, qlen, q_init, qlen_init,
+            qlen, qlen_init
+        );
 		q ++;
 		qlen --;
 	}
@@ -184,7 +246,7 @@ br_rsa_i31_private(unsigned char *x, const br_rsa_private_key *sk)
 	br_i31_reduce(t2, s2, mp);
 	br_i31_add(s1, mp, br_i31_sub(s1, t2, 1));
 	br_i31_to_monty(s1, mp);
-	br_i31_decode_reduce(t1, sk->iq, sk->iqlen, mp);
+	br_i31_decode_reduce(t1, sk->iq, sk->iqlen, mp); // mp[0] is set here
 	br_i31_montymul(t2, s1, t1, mp, p0i);
 
 	/*

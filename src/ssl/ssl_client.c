@@ -51,7 +51,7 @@ br_ssl_client_reset(br_ssl_client_context *cc,
 	if (!resume_session) {
 		br_ssl_client_forget_session(cc);
 	}
-	if (!br_ssl_engine_init_rand(&cc->eng)) {
+	if (!br_ssl_engine_init_rand(&cc->eng)) { // calls br_hmaic_init
 		return 0;
 	}
 

@@ -244,7 +244,7 @@ xm_start_cert(const br_x509_class **ctx, uint32_t length)
 }
 
 void xm_append_stub(const br_x509_class **ctx, const unsigned char *buf, size_t len) {
-	printf("/* xm_append_stub */\n");
+	// printf("/* xm_append_stub */\n");
 	return;
 }
 

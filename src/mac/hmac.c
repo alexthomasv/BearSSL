@@ -95,7 +95,7 @@ br_hmac_init(br_hmac_context *ctx,
 	generic_hash_set_state(dig->set_state, &ctx->dig.vtable, kc->ksi, (uint64_t)blen);
 	// dig->init(&ctx->dig.vtable);
 	// dig->set_state(&ctx->dig.vtable, kc->ksi, (uint64_t)blen);
-	memcpy(ctx->kso, kc->kso, sizeof kc->kso);
+	memcpy(ctx->kso, kc->kso, sizeof kc->kso); printf("	ctx: %p, kc: %p\n", ctx, kc); // ctx is (inline$br_ssl_hs_client_run.cross_product$0$$p14)
 	hlen = br_digest_size(dig);
 	if (out_len > 0 && out_len < hlen) {
 		hlen = out_len;
@@ -121,7 +121,7 @@ br_hmac_out(const br_hmac_context *ctx, void *out)
 	size_t blen, hlen;
 
 	dig = ctx->dig.vtable;
-	generic_hash_out(dig->out, &ctx->dig.vtable, tmp);
+	generic_hash_out(dig->out, &ctx->dig.vtable, tmp); // load *(ctx + dig)
 	// dig->out(&ctx->dig.vtable, tmp);
 	blen = block_size(dig);
 	generic_hash_init(dig->init, &hc.vtable);
