@@ -44,10 +44,12 @@ br_i15_encode(void *dst, size_t len, const uint16_t *x)
 	acc_len = 0;
 	buf = dst;
 	while (len -- > 0) {
-		SWOOSH_LOOP_INV_CUSTOM("i15_encode",
+		#if 0
+SWOOSH_LOOP_INV_CUSTOM("i15_encode",
 			"{:x @} {:buf @} {:u @} {:xlen @} ",
 			"1",
 			x, buf, u, xlen);
+#endif
 		if (acc_len < 8) {
 			if (u <= xlen) {
 				acc += (uint32_t)x[u ++] << acc_len;

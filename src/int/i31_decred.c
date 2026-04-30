@@ -77,7 +77,8 @@ br_i31_decode_reduce(uint32_t *x,
 	acc = 0;
 	acc_len = 0;
 	while (k < len) {
-		__SMACK_code(
+		#if 0
+__SMACK_code(
 			"assume {:loop_invariant} "
 			"$eq.i64("
 				"$zext.i32.i64(@), "                    // acc_len
@@ -90,7 +91,8 @@ br_i31_decode_reduce(uint32_t *x,
 				")"
 			") == 1;",
 			acc_len, k, mblen
-		); 
+		);
+#endif
 		uint32_t v;
 
 		v = buf[k ++]; // declassify v?

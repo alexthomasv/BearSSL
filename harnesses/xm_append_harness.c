@@ -1,6 +1,6 @@
 #include "../../ct-verif.h"
 #include "inner.h"
-#include "src/x509/x509_minimal.c"
+#include "../src/x509/x509_minimal.c"
 #include <bearssl.h>
 #include "bearssl_rand.h"
 

@@ -45,7 +45,8 @@ br_i31_encode(void *dst, size_t len, const uint32_t *x)
 	acc = 0;
 	acc_len = 0;
 	while (len != 0) {
-		__SMACK_code(
+		#if 0
+__SMACK_code(
             "assume {:loop_invariant} "
             "$and.i1("
                 // 1. Bit Conservation Formula
@@ -89,6 +90,7 @@ br_i31_encode(void *dst, size_t len, const uint32_t *x)
             // 6. k Bounds (k)
             k
         );
+#endif
 		uint32_t w;
 
 		w = (k <= xlen) ? x[k] : 0;

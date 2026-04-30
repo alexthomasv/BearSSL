@@ -981,7 +981,8 @@ br_ssl_hs_client_run(void *t0ctx)
 	printf("br_ssl_hs_client_run: %p\n", t0ctx);
 	goto t0_next;
 	for (;;) {
-		__SMACK_code(
+		#if 0
+__SMACK_code(
             "assume {:loop_invariant} {:custom \"br_t0_dp_bounds\"} "
             "{:dp @} {:base @} "
             "$and.i1("
@@ -997,7 +998,9 @@ br_ssl_hs_client_run(void *t0ctx)
             dp, dp_base,  // For the $uge check
             dp, dp_base   // For the $ule check
         );
-		__SMACK_code(
+#endif
+		#if 0
+__SMACK_code(
             "assume {:loop_invariant} {:custom \"br_t0_rp_bounds\"} "
             "{:rp @} {:base @} "
             "$and.i1("
@@ -1012,6 +1015,7 @@ br_ssl_hs_client_run(void *t0ctx)
             rp, rp_base,  // For $uge
             rp, rp_base   // For $ule
         );
+#endif
 
 		uint32_t t0x;
 

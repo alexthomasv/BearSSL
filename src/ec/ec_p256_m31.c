@@ -90,7 +90,8 @@ le30_to_be8(unsigned char *dst, size_t len, const uint32_t *src)
 	acc = 0;
 	acc_len = 0;
 	while (len > 0) {
-		__SMACK_code(
+		#if 0
+__SMACK_code(
             "assume {:loop_invariant} "
             "$ule.i64(@, @) == 1;", 
             
@@ -98,14 +99,18 @@ le30_to_be8(unsigned char *dst, size_t len, const uint32_t *src)
             len,    // Current length
             len_i   // Initial length
         );
-		__SMACK_code(
+#endif
+		#if 0
+__SMACK_code(
 			"assume {:loop_invariant} "
 			"$urem.i64($add.i64(@, $mul.i64($sub.i64(@, @), 8)), 30) == 0;",
 			
 			// Arguments: acc_len + (len_i - len) * 8
 			acc_len, len_i, len
 		);
-		__SMACK_code(
+#endif
+		#if 0
+__SMACK_code(
             "assume {:loop_invariant} "
             "$and.i1("
                 "$sge.i64(@, 0), "  // Check 1: acc_len >= 0
@@ -116,7 +121,9 @@ le30_to_be8(unsigned char *dst, size_t len, const uint32_t *src)
             acc_len, 
             acc_len
         );
-		__SMACK_code(
+#endif
+		#if 0
+__SMACK_code(
             "assume {:loop_invariant} "
             "$eq.i64("
                 "@" ","                                           
@@ -132,6 +139,7 @@ le30_to_be8(unsigned char *dst, size_t len, const uint32_t *src)
             len_i, len, // Bytes written = (len_i - len)
             acc_len     // Buffered bits
         );
+#endif
 		len --;
 		if (acc_len < 8) {
 			uint32_t w;

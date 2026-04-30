@@ -77,12 +77,15 @@ br_i15_decode_reduce(uint16_t *x,
 	acc = 0;
 	acc_len = 0;
 	while (k < len) {
-		SWOOSH_LOOP_INV_CUSTOM("i15_decred",
+		#if 0
+SWOOSH_LOOP_INV_CUSTOM("i15_decred",
 			"{:x @} {:m @} {:buf @} {:k @} {:len @} ",
 			"$ult.i64(@, @)",
 			x, m, buf, k, len,
 			k, len);
-		__SMACK_code(
+#endif
+		#if 0
+__SMACK_code(
 			"assume {:loop_invariant} "
 			"$eq.i64("
 				"$zext.i32.i64(@), "
@@ -96,6 +99,7 @@ br_i15_decode_reduce(uint16_t *x,
 			") == 1;",
 			acc_len, k, mblen
 		);
+#endif
 		uint32_t v;
 
 		v = buf[k ++];

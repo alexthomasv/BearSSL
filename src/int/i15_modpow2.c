@@ -56,7 +56,8 @@ br_i15_modpow_opt(uint16_t *x,
 		return 0;
 	}
 	for (win_len = 5; win_len > 1; win_len --) {
-		__SMACK_code(
+		#if 0
+__SMACK_code(
 			"assume {:loop_invariant} {:custom \"br_i15_modpow_opt\"} "
 			"{:free_var @} {:win_len @} {:mwlen @} {:twlen @} "
 
@@ -109,6 +110,7 @@ br_i15_modpow_opt(uint16_t *x,
 			win_len, mwlen, twlen, mwlen, twlen,
 			win_len, mwlen, twlen, mwlen, twlen, mwlen, twlen
 		);
+#endif
 		if ((((uint32_t)1 << win_len) + 1) * mwlen <= twlen) {
 			break;
 		}
@@ -130,7 +132,8 @@ br_i15_modpow_opt(uint16_t *x,
 		memcpy(t2 + mwlen, x, mlen);
 		base = t2 + mwlen;
 		for (u = 2; u < ((unsigned)1 << win_len); u ++) {
-			__SMACK_code(
+			#if 0
+__SMACK_code(
 				"assume {:loop_invariant} {:custom \"i15_modpow2_window_invariant\"}"
 				"{:base @} {:t2 @} {:mwlen @} {:u @} "
 				"$eq.i64("
@@ -147,6 +150,7 @@ br_i15_modpow_opt(uint16_t *x,
 				base, t2, mwlen, u,
 				base, t2, mwlen, u
 			);
+#endif
 			br_i15_montymul(base + mwlen, base, x, m, m0i);
 			base += mwlen;
 		}
@@ -170,7 +174,9 @@ br_i15_modpow_opt(uint16_t *x,
 	const unsigned char *e_init = e;
 	size_t elen_init = elen;
 	while (acc_len > 0 || elen > 0) {
-		SWOOSH_E_BUFFER(e, e_init, elen, elen_init);
+		#if 0
+SWOOSH_E_BUFFER(e, e_init, elen, elen_init);
+#endif
 		int i, k;
 		uint32_t bits;
 
@@ -194,10 +200,12 @@ br_i15_modpow_opt(uint16_t *x,
 		 * We could get exactly k bits. Compute k squarings.
 		 */
 		for (i = 0; i < k; i ++) {
-			SWOOSH_LOOP_INV_CUSTOM("modpow2_squaring",
+			#if 0
+SWOOSH_LOOP_INV_CUSTOM("modpow2_squaring",
 				"{:t1 @} {:x @} {:m @} {:mlen @} ",
 				"1",
 				t1, x, m, mlen);
+#endif
 			br_i15_montymul(t1, x, x, m, m0i);
 			memcpy(x, t1, mlen);
 		}
@@ -214,17 +222,21 @@ br_i15_modpow_opt(uint16_t *x,
 			for (u = 1; u < ((uint32_t)1 << k); u ++) {
 				uint32_t mask;
 
-				SWOOSH_LOOP_INV_CUSTOM("modpow2_lookup_outer",
+				#if 0
+SWOOSH_LOOP_INV_CUSTOM("modpow2_lookup_outer",
 					"{:t2 @} {:base @} {:mwlen @} ",
 					"1",
 					t2, base, mwlen);
+#endif
 				mask = -EQ(u, bits);
 				for (v = 1; v < mwlen; v ++) {
-					SWOOSH_LOOP_INV_CUSTOM("modpow2_lookup_inner",
+					#if 0
+SWOOSH_LOOP_INV_CUSTOM("modpow2_lookup_inner",
 						"{:t2 @} {:base @} {:v @} {:mwlen @} ",
 						"$ult.i64(@, @)",
 						t2, base, v, mwlen,
 						v, mwlen);
+#endif
 					t2[v] |= mask & base[v];
 				}
 				base += mwlen;

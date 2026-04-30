@@ -37,15 +37,18 @@ br_range_dec32be(uint32_t *v, size_t num, const void *src)
 	while (num > 0) {
 		// --- 1. Bounds Invariant ---
         // Ensure num does not underflow or exceed initial count
-        __SMACK_code(
+        #if 0
+__SMACK_code(
             "assume {:loop_invariant} "
             "$ule.i64(@, @) == 1;", 
             num, num_i
         );
+#endif
 
         // --- 2. Source Buffer (buf) Invariant ---
         // buf == src + (processed_count * 4 bytes)
-        __SMACK_code(
+        #if 0
+__SMACK_code(
             "assume {:loop_invariant} "
             "$eq.i64(@, $add.i64(@, $mul.i64($sub.i64(@, @), 4))) == 1;",
             
@@ -54,12 +57,14 @@ br_range_dec32be(uint32_t *v, size_t num, const void *src)
             num_i,  // Total
             num     // Remaining
         );
+#endif
 
         // --- 3. Destination Pointer (v) Invariant ---
         // v == v_start + (processed_count * 4 bytes)
         // Note: Even though v is uint32_t*, LLVM pointer arithmetic 
         // in SMACK often treats addresses as bytes, matching the logic above.
-        __SMACK_code(
+        #if 0
+__SMACK_code(
             "assume {:loop_invariant} "
             "$eq.i64(@, $add.i64(@, $mul.i64($sub.i64(@, @), 4))) == 1;",
             
@@ -68,6 +73,7 @@ br_range_dec32be(uint32_t *v, size_t num, const void *src)
             num_i,   // Total
             num      // Remaining
         );
+#endif
 		*v ++ = br_dec32be(buf);
 		buf += 4;
 		num --;

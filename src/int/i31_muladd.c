@@ -133,7 +133,8 @@ br_i31_muladd_small(uint32_t *x, uint32_t z, const uint32_t *m)
 	tb = 1;
 	uint32_t x_len = x[0];
 	for (u = 1; u <= mlen; u ++) {
-		__SMACK_code(
+		#if 0
+__SMACK_code(
             "assume {:loop_invariant} {:custom \"i31_muladd\"} "
             "{:mlen @} {:x_len @} " 
             "$sle.i64("
@@ -148,6 +149,7 @@ br_i31_muladd_small(uint32_t *x, uint32_t z, const uint32_t *m)
             // 1. Capacity Check Arguments
             mlen, x_len
         );
+#endif
 		uint32_t mw, zw, xw, nxw;
 		uint64_t zl;
 

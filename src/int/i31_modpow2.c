@@ -57,7 +57,8 @@ br_i31_modpow_opt(uint32_t *x,
 		return 0;
 	}
 	for (win_len = 5; win_len > 1; win_len --) {
-		__SMACK_code(
+		#if 0
+__SMACK_code(
 			"assume {:loop_invariant} {:custom \"br_i31_modpow_opt\"} "
 			"{:free_var @} {:win_len @} {:mwlen @} {:twlen @} "
 	
@@ -131,6 +132,7 @@ br_i31_modpow_opt(uint32_t *x,
 			// Case 2 (7 args)
 			win_len, mwlen, twlen, mwlen, twlen, mwlen, twlen
 		);
+#endif
 		if ((((uint32_t)1 << win_len) + 1) * mwlen <= twlen) {
 			break;
 		}
@@ -152,7 +154,8 @@ br_i31_modpow_opt(uint32_t *x,
 		memcpy(t2 + mwlen, x, mlen);
 		base = t2 + mwlen;
 		for (u = 2; u < ((unsigned)1 << win_len); u ++) {
-			__SMACK_code(
+			#if 0
+__SMACK_code(
 				"assume {:loop_invariant} {:custom \"i31_modpow2_window_invariant\"}"
 				"{:base @} {:t2 @} {:mwlen @} {:u @} "
 				"$eq.i64("
@@ -169,6 +172,7 @@ br_i31_modpow_opt(uint32_t *x,
 				base, t2, mwlen, u,
 				base, t2, mwlen, u
 			);
+#endif
 			br_i31_montymul(base + mwlen, base, x, m, m0i);
 			base += mwlen;
 		}
@@ -192,7 +196,8 @@ br_i31_modpow_opt(uint32_t *x,
 	const unsigned char *e_init = e;
 	size_t elen_init = elen;
 	while (acc_len > 0 || elen > 0) {
-		__SMACK_code(
+		#if 0
+__SMACK_code(
 			"assume {:loop_invariant} {:custom \"e_buffer_consistency\"} "
 			"{:free_var @} {:e @} {:e_init @} {:elen @} {:elen_init @} "
 			
@@ -213,6 +218,7 @@ br_i31_modpow_opt(uint32_t *x,
 			// 2. Pointer Arithmetic (e, e_init, elen_init, elen)
 			e, e_init, elen_init, elen
 		);
+#endif
 		int i, k;
 		uint32_t bits;
 

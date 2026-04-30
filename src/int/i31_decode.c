@@ -45,7 +45,8 @@ br_i31_decode(uint32_t *x, const void *src, size_t len)
 	acc = 0;
 	acc_len = 0;
 	while (u > 0) { // u >= 0 and u <= len, v >= 1 and v < 
-		__SMACK_code(
+		#if 0
+__SMACK_code(
             "assume {:loop_invariant} {:custom \"br_i31_decode\"} {:buf @} {:R @} {:len @} {:u @} {:v @} {:acc @} {:acc_len @} {:mem_map MEM(@)}"
             "$and.i1("
                 // --- PART 1: Bit Conservation Invariant ---
@@ -153,6 +154,7 @@ br_i31_decode(uint32_t *x, const void *src, size_t len)
             // Case E
             acc, buf, buf, R, buf, buf, R, buf, buf, R, buf, buf, R
         );
+#endif
 		u--;
 		uint32_t b;
 

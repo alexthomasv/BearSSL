@@ -36,7 +36,8 @@ br_i31_bit_length(uint32_t *x, size_t xlen)
 	twk = 0;
 
 	while (xlen > 0) {
-        __SMACK_code(
+        #if 0
+__SMACK_code(
             "assume {:loop_invariant} {:custom \"br_i31_bit_length\"} "
             "{:free_var @} {:x @} {:xlen @} {:twk @} {:tw @} {:mem_map MEM(@)} "
             
@@ -103,6 +104,7 @@ br_i31_bit_length(uint32_t *x, size_t xlen)
             xlen, xlen_init,   // Check Start
             x, x, xlen         // Check Memory
         );
+#endif
 		xlen--;
         uint32_t c = EQ(tw, 0);
 		tw = MUX(c, x[xlen], tw);

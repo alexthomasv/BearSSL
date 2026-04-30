@@ -68,7 +68,8 @@ br_rsa_i31_private(unsigned char *x, const br_rsa_private_key *sk)
 	p = sk->p;
 	plen = sk->plen;
 	while (plen > 0 && *p == 0) {
-		__SMACK_code(
+		#if 0
+__SMACK_code(
             "assume {:loop_invariant} {:custom \"rsa_i31_priv_plen\"} {:p @} {:plen @} {:p_init @} {:plen_init @} {:mem_map MEM(@)} "
             "$and.i1("
                 // 1. Pointer Math: p + plen == p_init + plen_init
@@ -92,6 +93,7 @@ br_rsa_i31_private(unsigned char *x, const br_rsa_private_key *sk)
             // For $ule.i64:
             plen, plen_init
         );
+#endif
 		p ++;
 		plen --;
 	}
@@ -101,7 +103,8 @@ br_rsa_i31_private(unsigned char *x, const br_rsa_private_key *sk)
 	q = sk->q;
 	qlen = sk->qlen; // public(qlen);
 	while (qlen > 0 && *q == 0) {
-		__SMACK_code(
+		#if 0
+__SMACK_code(
             "assume {:loop_invariant} {:custom \"rsa_i31_priv_qlen\"} {:q @} {:qlen @} {:q_init @} {:qlen_init @} {:mem_map MEM(@)} "
             "$and.i1("
                 // 1. Pointer Math (Current)
@@ -118,6 +121,7 @@ br_rsa_i31_private(unsigned char *x, const br_rsa_private_key *sk)
             q, qlen, q_init, qlen_init,
             qlen, qlen_init
         );
+#endif
 		q ++;
 		qlen --;
 	}
@@ -129,7 +133,8 @@ br_rsa_i31_private(unsigned char *x, const br_rsa_private_key *sk)
 	long z_0 = z;
 	fwlen = 1;
 	while (z > 0) {
-		__SMACK_code(
+		#if 0
+__SMACK_code(
 			"assume {:loop_invariant} "
 			"$eq.i64("                                     // LHS: Is z + ... == z_0 ?
 			  "$add.i64(@, "                               // z + ...
@@ -138,7 +143,8 @@ br_rsa_i31_private(unsigned char *x, const br_rsa_private_key *sk)
 			  "@"                                          // RHS: z_0
 			") == 1;",                                     // Explicitly check if result == 1
 			z, fwlen, z_0
-		  );	
+		  );
+#endif
 		z -= 31; // fwlen = (z - 31 * i)//31;  
 		fwlen ++;
 	}

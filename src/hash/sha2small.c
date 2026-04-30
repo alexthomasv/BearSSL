@@ -212,7 +212,8 @@ sha2small_update(br_sha224_context *cc, const void *data, size_t len)
 	while (len > 0) {
 		// INVARIANT: The buffer pointer 'ptr' always tracks the consumption 
         // of the total count vs the remaining length.
-        __SMACK_code(
+        #if 0
+__SMACK_code(
             "assume {:loop_invariant} {:custom \"sha2small_update\"} "
             "{:ptr @}"
             "$eq.i64("
@@ -229,6 +230,7 @@ sha2small_update(br_sha224_context *cc, const void *data, size_t len)
             count_init, 
             (uint64_t)len
         );
+#endif
 
         if (len < (64 - ptr)) {
             memcpy(cc->buf + ptr, buf, len); // ptr is 0 here ($i14597 == 0)

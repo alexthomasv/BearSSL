@@ -1,6 +1,6 @@
 #include "../../ct-verif.h"
 #include "inner.h"
-#include "src/ssl/ssl_hs_client.c"
+#include "../src/ssl/ssl_hs_client.c"
 #include <bearssl.h>
 #include "bearssl_rand.h"
 

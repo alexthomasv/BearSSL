@@ -1,5 +1,5 @@
 #include "bearssl.h"
-#include "../ct-verif.h"
+#include "../../ct-verif.h"
 #include <stdio.h>
 #include <unistd.h>
 #include <errno.h>
@@ -348,11 +348,41 @@ int br_sslio_write_all_wrapper(
 	// br_sslio_context ioc;
     // br_ssl_client_context sc;
 	// br_x509_minimal_context xc;
-	for (int i = 0; i < sizeof(TA0_DN); i++) printf(TA0_DN[i]);
-	for (int i = 0; i < sizeof(TA0_RSA_N); i++) printf(TA0_RSA_N[i]);
-	for (int i = 0; i < sizeof(TA0_RSA_E); i++) printf(TA0_RSA_E[i]);
-	for (int i = 0; i < sizeof(TA1_DN); i++) printf(TA1_DN[i]);
-	for (int i = 0; i < sizeof(TA1_EC_Q); i++) printf(TA1_EC_Q[i]);
+	for (int i = 0; i < sizeof(TA0_DN); i++) {
+		__SMACK_code(
+			"assume {:loop_invariant} {:custom \"harness_TA0_DN\"} "
+			"$and.i1($sge.i32(@, 0), $sle.i32(@, 30)) == 1;",
+			i, i);
+		printf(TA0_DN[i]);
+	}
+	for (int i = 0; i < sizeof(TA0_RSA_N); i++) {
+		__SMACK_code(
+			"assume {:loop_invariant} {:custom \"harness_TA0_RSA_N\"} "
+			"$and.i1($sge.i32(@, 0), $sle.i32(@, 256)) == 1;",
+			i, i);
+		printf(TA0_RSA_N[i]);
+	}
+	for (int i = 0; i < sizeof(TA0_RSA_E); i++) {
+		__SMACK_code(
+			"assume {:loop_invariant} {:custom \"harness_TA0_RSA_E\"} "
+			"$and.i1($sge.i32(@, 0), $sle.i32(@, 3)) == 1;",
+			i, i);
+		printf(TA0_RSA_E[i]);
+	}
+	for (int i = 0; i < sizeof(TA1_DN); i++) {
+		__SMACK_code(
+			"assume {:loop_invariant} {:custom \"harness_TA1_DN\"} "
+			"$and.i1($sge.i32(@, 0), $sle.i32(@, 30)) == 1;",
+			i, i);
+		printf(TA1_DN[i]);
+	}
+	for (int i = 0; i < sizeof(TA1_EC_Q); i++) {
+		__SMACK_code(
+			"assume {:loop_invariant} {:custom \"harness_TA1_EC_Q\"} "
+			"$and.i1($sge.i32(@, 0), $sle.i32(@, 65)) == 1;",
+			i, i);
+		printf(TA1_EC_Q[i]);
+	}
 	
     br_ssl_client_init_full(sc, xc, TAs, TAs_NUM);
 	br_ssl_engine_set_buffer(&((br_ssl_client_context *)sc)->eng, iobuf, sizeof iobuf, 1);

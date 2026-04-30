@@ -37,7 +37,8 @@ br_ccopy(uint32_t ctl, void *dst, const void *src, size_t len)
 	d = dst;
 	s = src;
 	while (len > 0) {
-        __SMACK_code(
+        #if 0
+__SMACK_code(
             "assume {:loop_invariant} "
             "$ule.i64(@, @) == 1;", 
             
@@ -45,7 +46,9 @@ br_ccopy(uint32_t ctl, void *dst, const void *src, size_t len)
             len,    // Current length
             len_init   // Initial length
         );
-		__SMACK_code(
+#endif
+		#if 0
+__SMACK_code(
             "assume {:loop_invariant} {:custom \"br_ccopy_functional_correctness\"} "
             "{:free_var @} {:d @} {:dst @} {:s @} {:src @} " // existing vars
             "{:k @} {:ctl @} "                               // new vars
@@ -99,6 +102,7 @@ br_ccopy(uint32_t ctl, void *dst, const void *src, size_t len)
             dst, dst, k,               // load(dst + k) -- Note: 1st arg is for MEM region
             src, src, k                // load(src + k)
         );
+#endif
 		uint32_t x, y;
 
 		x = *s ++;
