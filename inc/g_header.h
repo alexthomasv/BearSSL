@@ -549,32 +549,13 @@ void *g_memmove(void *dest, const void *src, size_t n)
      */ // n = 64
     if (d < s) {
         /* ---------- forward copy ---------- */
-		size_t k_fwd = __VERIFIER_nondet_size_t();
-
         for (size_t i = 0; i < n; ++i){
-			// Implication: (k_fwd < i) ==> d[k_fwd] == s[k_fwd]
-			#if 0
-SWOOSH_MEMMOVE_FWD(k_fwd, d, s, i, n);
-#endif
-			#if 0
-SWOOSH_PTR_STRIDE(d, i, 1);
-#endif
             d[i] = s[i];
 		}
     } else { // TODO: unreachable code
         /* ---------- backward copy ---------- */
         /* Start from the last byte and move toward the first. */ // n = 64
-		size_t k_bwd = __VERIFIER_nondet_size_t();
-		// Implication: (i <= k_bwd < n) ==> d[k_bwd] == s[k_bwd]
-		// Because we copy backwards, everything from 'i' up to 'n-1' is processed.
         for (size_t i = n; i > 0; i--){
-			// Implication: (i <= k_bwd < n) ==> d[k_bwd] == s[k_bwd]
-			#if 0
-SWOOSH_MEMMOVE_BWD(k_bwd, d, s, i, n);
-#endif
-			#if 0
-SWOOSH_PTR_STRIDE(d, i, 1);
-#endif
     		d[i-1] = s[i-1];
 		}
     }
